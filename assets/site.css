@@ -116,10 +116,10 @@ section{position:relative}
 .no-js [data-reveal]{opacity:1;transform:none}
 
 /* ---------------------------------------------------------------- hero */
-.hero{min-height:min(calc(100svh - 64px),960px);display:grid;align-items:center;padding:40px 0 90px;overflow:hidden}
+.hero{display:grid;align-items:center;padding:72px 0 40px;overflow:hidden}
 .hero canvas.mesh{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.85}
 .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:220px;background:linear-gradient(transparent,var(--bg));z-index:1;pointer-events:none}
-.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;gap:22px 56px;align-items:center}
 .hero h1 .line{display:block;overflow:hidden;padding-bottom:.06em}
 .hero h1 .line>span{display:inline-block;transform:translateY(110%);animation:rise 1s var(--ease) forwards;animation-delay:calc(var(--d,0) * 1ms)}
 @keyframes rise{to{transform:none}}
@@ -128,8 +128,8 @@ section{position:relative}
 @keyframes fadeup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .typed{color:var(--text);font-weight:700;border-right:2px solid var(--mix);padding-right:4px;animation:caret 1s steps(1) infinite}
 @keyframes caret{50%{border-color:transparent}}
-.hero-btns{grid-column:1/-1;justify-content:center;margin-top:0}
-.badges{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px;opacity:0;animation:fadeup .9s 1.1s var(--ease) forwards}
+.hero-btns{grid-column:1/-1;justify-content:center;margin-top:4px}
+.badges{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px;opacity:0;animation:fadeup .9s 1.1s var(--ease) forwards}
 .badge{font:500 .78rem/1 var(--mono);padding:7px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--soft);background:color-mix(in srgb,var(--panel) 70%,transparent)}
 .badge i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:var(--viu);box-shadow:0 0 10px var(--viu);animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.35}}
