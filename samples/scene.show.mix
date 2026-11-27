@@ -1,0 +1,7 @@
+-- osd scene (apps/osd/scene.mix): composition and bindings only.
+-- "= $model.x" binds a widget property to the Mix behaviour's model.
+{
+  root:  {widget: "column", gap: 4, children: ["title", "body"]},
+  title: {widget: "text", text: "= $model.title", size: 24, bold: true},
+  body:  {widget: "text", text: "= $model.text",  size: "= $model.text_size"}
+}

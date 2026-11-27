@@ -1,0 +1,218 @@
+#!/opt/mix/bin/mix
+-- version: 1.0.0
+-- Static site generator for mixviu.ai.
+--   mix build.mix                 writes ./dist
+--   MIXVIU_REPO=/path mix build.mix   repo used for the live numbers
+--
+-- pages/*.html are body fragments; this script wraps them in the layout.
+-- Tokens in fragments:
+--   {{sample:NAME}}   samples/NAME.mix as a code block. A plain NAME.mix is
+--                     RUN at build time and its real output shown under it;
+--                     NAME.show.mix is displayed only (it needs a live Bus,
+--                     and a public page must never show a real host's state).
+--   {{n:KEY}}         a number computed from the public mixviu repository.
+--   {{mix_version}} {{built}} {{year}}
+-- No inline scripts or styles are emitted, so the pages work under a strict CSP.
+
+$root = dirname(realpath(script_path()))
+$dist = $root .. "/dist"
+$site = "https://mixviu.ai"
+-- env() gives "" (not nil) for an unset variable, so ?? would never fall through.
+$repo = env("MIXVIU_REPO")
+if $repo == "" then $repo = env("HOME") .. "/Projects/mixviu" end
+$gh = "https://github.com/mixviu/mixviu"
+$now = time()
+$year = date_format($now, "%Y")
+$built = date_format($now, "%Y-%m-%d")
+
+if not is_dir($repo .. "/.git") then
+  raise("NO_REPO", "mixviu clone not found at " .. $repo .. " (set MIXVIU_REPO)")
+end
+
+remove_dir($dist)
+copy_tree($root .. "/static", $dist)
+copy_tree($root .. "/assets", $dist .. "/md")
+$vcss = left(hash_file($root .. "/assets/site.css"), 10)
+$vjs = left(hash_file($root .. "/assets/site.js"), 10)
+$vth = left(hash_file($root .. "/assets/theme.js"), 10)
+
+-- ---------------------------------------------------------------- live numbers
+-- Everything below is read from origin/main of the public repository.
+fn git($a)
+  return trim(run_argv_must(concat(["git", "-C", $repo], $a)))
+end
+$files = split(git(["ls-tree", "-r", "--name-only", "origin/main"]), "\n")
+fn count_where($pred)
+  return len(filter($files, $pred))
+end
+fn top_dirs($prefix)
+  $seen = {}
+  for $f in $files
+    if starts_with($f, $prefix) then
+      $rest = slice($f, len($prefix))
+      $i = index_of($rest, "/")
+      if $i != nil and $i > 0 then $seen[left($rest, $i)] = true end
+    end
+  end
+  return len(keys($seen))
+end
+$n = {
+  commits: to_number(git(["rev-list", "--count", "origin/main"])),
+  mix_files: count_where(fn($f) = ends_with($f, ".mix")),
+  rust_files: count_where(fn($f) = ends_with($f, ".rs")),
+  apps: top_dirs("apps/"),
+  services: top_dirs("services/"),
+  libraries: top_dirs("libraries/"),
+  engines: top_dirs("engines/"),
+  first: git(["log", "--reverse", "--format=%ad", "--date=short", "origin/main"])
+}
+$n.first = left($n.first, 10)
+$n.days = floor(($now - date_parse($n.first)) / 86400)
+-- "mix 0.119.0 (sha, built ...)" -> "mix 0.119.0"
+$mix_version = split(trim(run_argv_must(["/opt/mix/bin/mix", "--version"])), " (")[0]
+
+-- ---------------------------------------------------------------- samples
+fn sample_block($name)
+  $show = ends_with($name, ".show")
+  $path = $root .. "/samples/" .. $name .. ".mix"
+  if not is_file($path) then raise("NO_SAMPLE", "samples/" .. $name .. ".mix is missing") end
+  $src = trim(read_file($path))
+  $label = replace($name, ".show", "") .. ".mix"
+  $tag = if $show then "<span class=\"tag show\">needs a Bus: shown, not run</span>" else "<span class=\"tag\">run at build time</span>" end
+  $code = html_escape($src)
+  $h = "<div class=\"codeblk\" data-reveal><div class=\"hd\">" .. $label .. " " .. $tag .. "<button class=\"copy\" type=\"button\">copy</button></div><pre data-lang=\"mix\"><code>" .. $code .. "</code></pre>"
+  if not $show then
+    $r = run_argv(["/opt/mix/bin/mix", $path], {timeout: 20})
+    if $r.exit_code != 0 then
+      raise("SAMPLE_FAILED", "samples/" .. $name .. ".mix exited " .. $r.exit_code .. ": " .. trim($r.stderr))
+    end
+    $h = $h .. "<div class=\"outp\"><div class=\"hd\">output, captured " .. $built .. " with " .. html_escape($mix_version) .. "</div><pre><code>" .. html_escape(trim($r.stdout)) .. "</code></pre></div>"
+  end
+  return $h .. "</div>"
+end
+
+-- ---------------------------------------------------------------- chrome
+$logo = "<svg class=\"logo\" viewBox=\"0 0 320 320\" aria-hidden=\"true\"><path class=\"ring\" d=\"M224 286.76A142 142 0 1 0 96 286.76\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"56\" stroke-linecap=\"round\" transform=\"translate(0 -0)\"/><g class=\"eye\"><circle cx=\"160\" cy=\"160\" r=\"50\" fill=\"var(--eye)\"/><circle class=\"glow\" cx=\"160\" cy=\"160\" r=\"50\" fill=\"#fff\" opacity=\".08\"/><circle class=\"pupil\" cx=\"160\" cy=\"160\" r=\"17\" fill=\"#1a0505\"/></g></svg>"
+
+$i_sun = "<svg class=\"sun\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg>"
+$i_moon = "<svg class=\"moon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z\"/></svg>"
+$i_gh = "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z\"/></svg>"
+$i_menu = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M4 7h16M4 12h16M4 17h16\"/></svg>"
+
+$pages = [
+  {src: "index", path: "/", nav: "Home", title: "MixViu — an operating environment for people and AI agents",
+   desc: "MixViu is an agent-first operating environment: a shell and language (mix), a headless service host (mixd), a Wayland compositor (viud) and a widget toolkit (viu), in one open repository."},
+  {src: "how", path: "/how/", nav: "How it works", title: "How MixViu works — mix, mixd, viud and viu on one Bus",
+   desc: "Slide by slide: how the four MixViu engines divide the work, and how one Bus and two commands let people, menus, keys and AI agents drive the same actions."},
+  {src: "mix", path: "/mix/", nav: "The Mix language", title: "Mix — the shell and language of MixViu",
+   desc: "Mix is an ARexx-inspired, Bus-native shell and scripting language in pure Rust. Structured values, argv processes, and Bus messaging built into the grammar."},
+  {src: "history", path: "/history/", nav: "History", title: "History — from SPE and markweb to MixViu",
+   desc: "The road to MixViu: a PHP tutorial, a Laravel agent mesh, the ARexx principle, CosMix, MixOS, and the fresh Mix-first start. Dated highlights from public history."},
+  {src: "faq", path: "/faq/", nav: "FAQ", title: "MixViu FAQ and glossary — start here",
+   desc: "New to MixViu? Plain answers: what it is, who it is for, what works today, what agents can and cannot do, and a glossary of every term on this site."}
+]
+
+fn nav_html($path)
+  $h = "<ul class=\"nav\" id=\"nav\">"
+  for $p in $pages
+    $cur = if $p.path == $path then " aria-current=\"page\"" else "" end
+    $h = $h .. "<li><a href=\"" .. $p.path .. "\"" .. $cur .. ">" .. $p.nav .. "</a></li>"
+  end
+  return $h .. "</ul>"
+end
+
+fn layout($p, $body)
+  $nav = nav_html($p.path)
+  $canon = $site .. $p.path
+  $desc = html_escape($p.desc)
+  $title = html_escape($p.title)
+  $h = <<EOF
+<!doctype html>
+<html lang="en-AU" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${desc}">
+<link rel="canonical" href="${canon}">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#080b11">
+<script src="/md/theme.js?v=${vth}"></script>
+<link rel="preload" href="/md/fonts/jetbrains.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/md/site.css?v=${vcss}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:site_name" content="MixViu">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${desc}">
+<meta property="og:url" content="${canon}">
+<meta name="twitter:card" content="summary">
+<script src="/md/site.js?v=${vjs}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="top">
+<div class="wrap">
+<a class="brand" href="/" aria-label="MixViu home">${logo}<b>Mix<span>Viu</span></b></a>
+${nav}
+<div class="tools">
+<a class="icon-btn" href="${gh}" aria-label="MixViu on GitHub">${i_gh}</a>
+<button class="icon-btn theme-btn" type="button" aria-label="Switch light or dark theme">${i_sun}${i_moon}</button>
+<button class="icon-btn menu-btn" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false">${i_menu}</button>
+</div>
+</div>
+</header>
+<main id="main">
+${body}
+</main>
+<footer class="footer">
+<div class="wrap">
+<div>
+<a class="brand" href="/">${logo}<b>Mix<span>Viu</span></b></a>
+<p>An agent-first operating environment. One shell, one host, one compositor, one toolkit, one Bus.</p>
+</div>
+<div><h4>Learn</h4><ul><li><a href="/how/">How it works</a></li><li><a href="/mix/">The Mix language</a></li><li><a href="/faq/">FAQ and glossary</a></li></ul></div>
+<div><h4>Story</h4><ul><li><a href="/history/">History</a></li><li><a href="/history/#mixviu">MixViu era</a></li><li><a href="/history/#before">The early days</a></li></ul></div>
+<div><h4>Source</h4><ul><li><a href="${gh}">mixviu/mixviu</a></li><li><a href="${gh}/blob/main/docs/architecture.md">Architecture</a></li><li><a href="/ai.txt">ai.txt</a></li></ul></div>
+<div class="fine"><span>&copy; ${year} Mark Constable. Code MIT OR Apache-2.0.</span><span>This site is generated by a Mix script and served by webd, a mixd personality. Built ${built}.</span></div>
+</div>
+</footer>
+</body>
+</html>
+EOF
+  return $h
+end
+
+-- ---------------------------------------------------------------- pages
+$urls = []
+for $p in $pages
+  $body = read_file($root .. "/pages/" .. $p.src .. ".html")
+  for $k in keys($n)
+    $body = replace($body, "{{n:" .. $k .. "}}", to_string($n[$k]))
+  end
+  $body = replace($body, "{{mix_version}}", html_escape($mix_version))
+  $body = replace($body, "{{built}}", $built)
+  $body = replace($body, "{{year}}", $year)
+  $body = replace($body, "{{gh}}", $gh)
+  for $s in glob($root .. "/samples/*.mix")
+    $name = strip_suffix(basename($s), ".mix")
+    $tok = "{{sample:" .. $name .. "}}"
+    if contains($body, $tok) then $body = replace($body, $tok, sample_block($name)) end
+  end
+  if contains($body, "{{") then
+    raise("UNFILLED_TOKEN", "pages/" .. $p.src .. ".html still has a {{token}} after the build")
+  end
+  $out = if $p.path == "/" then $dist .. "/index.html" else $dist .. $p.path .. "index.html" end
+  mkdir(dirname($out))
+  write_file($out, layout($p, $body))
+  push($urls, $site .. $p.path)
+end
+
+$sm = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
+for $u in $urls
+  $sm = $sm .. "<url><loc>" .. $u .. "</loc><lastmod>" .. $built .. "</lastmod></url>\n"
+end
+write_file($dist .. "/sitemap.xml", $sm .. "</urlset>\n")
+
+print("built " .. len($pages) .. " pages into dist/ (" .. $n.commits .. " commits, " .. $n.mix_files .. " Mix files, " .. $mix_version .. ")")

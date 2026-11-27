@@ -1,0 +1,62 @@
+<section class="phead">
+<canvas class="mesh" data-density=".5" aria-hidden="true"></canvas>
+<div class="narrow">
+<div class="eyebrow">Start here</div>
+<h1>Questions, <span class="grad">plainly answered.</span></h1>
+<p class="lead">New to MixViu? Start with these, then skim the glossary. Nothing here assumes you already know what a compositor or a message bus is.</p>
+</div>
+</section>
+
+<section class="sec">
+<div class="narrow faq">
+<details open data-reveal><summary>What is MixViu, in one sentence?</summary><div><p>MixViu is an operating environment, meaning the layer of software between the Linux kernel and you, designed so that people and AI agents can use the same computer through the same surfaces, with the same permissions.</p></div></details>
+<details data-reveal><summary>Is it an operating system? Do I have to replace mine?</summary><div><p>Not quite. MixViu runs on Linux. It provides the shell you type into, the services a server runs, the compositor that draws your screen and the toolkit apps are built with. On the author's own machines it runs as the whole desktop, but the pieces are separate: <code>mix</code> on its own is a perfectly good shell on any Linux server.</p></div></details>
+<details data-reveal><summary>What does “agent-first” actually mean?</summary><div><p>Most software is made for a person with a mouse, and AI agents have to fake being that person, reading screenshots and guessing where to click. In MixViu every app publishes the list of things it can do (<code>&lt;app&gt;.actions</code>) and does them on request (<code>&lt;app&gt;.execute</code>). An agent uses that front door. So do the menus, the keyboard shortcuts and your scripts. “Agent-first” means agents are designed in from the start, not bolted on afterwards.</p></div></details>
+<details data-reveal><summary>Does that mean an AI can do anything on my computer?</summary><div><p>No. Every request travels over the Bus, and the node daemon checks who is asking before anything is delivered. Agents get their own input seat in the compositor, offered only to apps you allow, and a request to drive an app that has not opted in is refused, with a message saying which setting to change. The node daemon also keeps a history of Bus traffic, so you can see what was asked and by whom.</p></div></details>
+<details data-reveal><summary>Is there an AI model built into MixViu?</summary><div><p>No. MixViu is the place agents work, not an agent. The Mix language deliberately does not interpret natural language. An agent of your choice, running anywhere, turns your words into Mix and Bus commands. For AI clients that speak the Model Context Protocol, a small adapter written in Mix offers a few generic tools at the edge.</p></div></details>
+<details data-reveal><summary>Why another shell and language? Why not Bash or Python?</summary><div><p>Because the job is different. Bash passes text between programs, so every script re-parses what the last one printed. Mix passes structured values, runs programs by argument lists rather than quoted strings, and has Bus messaging built into the grammar, so a script that coordinates ten services reads like a local script. It is also small and regular enough that an AI agent can read and write it reliably. See <a href="/mix/">the Mix page</a>.</p></div></details>
+<details data-reveal><summary>Why are apps written in Mix rather than Rust?</summary><div><p>Rust holds the native foundations: rendering, input, networking, media codecs. Application behaviour, the part that changes every day, is written in Mix, because the edit-to-usable loop is far shorter. An app moves to Rust only after a measured, diagnosed performance failure on a real workload, not because it got big. The target is about 95% of native Rust speed.</p></div></details>
+<details data-reveal><summary>Can I install it today?</summary><div><p>Not easily yet. MixViu is young and changes daily. The source is public, and the author's own desktops and servers run it every day (this website is served by it), but there is no installer for other people's machines yet. If you are curious, read the code and the architecture notes, and check back.</p></div></details>
+<details data-reveal><summary>Who makes it?</summary><div><p>One human maintainer, Mark Constable, on the Gold Coast in Australia, working with several AI agents from different model families. The agents write code and review each other's work; every change to <code>main</code> arrives as a pull request through a merge queue with a full test gate.</p></div></details>
+<details data-reveal><summary>Is it open source?</summary><div><p>Yes. The code is dual licensed MIT OR Apache-2.0, and it all lives in one public repository: <a href="{{gh}}">github.com/mixviu/mixviu</a>.</p></div></details>
+<details data-reveal><summary>Where does the name come from?</summary><div><p><strong>Mix</strong> is the shell and language. <strong>Viu</strong> (said “vee-yoo”) is the view: the toolkit and compositor that put things on screen. MixViu is said “Mix vee-yoo”.</p></div></details>
+<details data-reveal><summary>Who is the one-eyed creature?</summary><div><p>The Alien Cyclops, MixViu's mascot since October 2026: a white ring open at the bottom, with one red eye. Move your mouse and it will follow you.</p></div></details>
+</div>
+</section>
+
+<section class="sec">
+<div class="narrow">
+<div class="center"><div class="eyebrow" data-reveal>Glossary</div><h2 data-reveal data-d="80">Every term on this site</h2></div>
+<dl class="gloss">
+<div data-reveal><dt>mix</dt><dd>The shell and scripting language. Also the language app behaviour is written in.</dd></div>
+<div data-reveal><dt>mixd</dt><dd>The headless host: one multi-call binary holding every server-side service.</dd></div>
+<div data-reveal><dt>viud</dt><dd>The Wayland compositor: draws the screen, takes input, owns windows and outputs.</dd></div>
+<div data-reveal><dt>viu</dt><dd>The widget toolkit and scene host that apps and the shell are built with.</dd></div>
+<div data-reveal><dt>the Bus</dt><dd>The one message system everything uses. Commands are named <code>owner.verb</code>.</dd></div>
+<div data-reveal><dt>noded</dt><dd>The node daemon: routes Bus messages and checks who sent them.</dd></div>
+<div data-reveal><dt>Bus citizen</dt><dd>Any program that has joined the Bus and answers commands. A Mix script becomes one with <code>mix --serve</code>.</dd></div>
+<div data-reveal><dt>personality</dt><dd>One of the services inside mixd, chosen by the name the binary is started under (maild, webd…).</dd></div>
+<div data-reveal><dt>actions / execute</dt><dd>The two commands every app answers: list what it can do, and do one of those things.</dd></div>
+<div data-reveal><dt>scene document</dt><dd>A data file describing which widgets an app shows and what their properties are bound to.</dd></div>
+<div data-reveal><dt>behaviour</dt><dd>The Mix script that holds an app's logic and updates the model its scene binds to.</dd></div>
+<div data-reveal><dt>Quoin</dt><dd>The desktop shell (panel, launcher, on-screen displays), made of scenes on the generic viu host.</dd></div>
+<div data-reveal><dt>compositor</dt><dd>On Wayland, the program that combines every app's window into the picture on your screen.</dd></div>
+<div data-reveal><dt>Wayland</dt><dd>The modern Linux display protocol that apps use to talk to the compositor.</dd></div>
+<div data-reveal><dt>MCP</dt><dd>Model Context Protocol, a common way for AI clients to call tools. MixViu offers it only as an edge adapter.</dd></div>
+<div data-reveal><dt>ARexx</dt><dd>The 1987 Amiga scripting language whose “every app has a message port” idea Mix updates.</dd></div>
+<div data-reveal><dt>gold</dt><dd>A release build of main, installed on test desktops so bugs are found in real use.</dd></div>
+<div data-reveal><dt>Dopus, Email, Term, Monitor</dt><dd>Some of MixViu's apps: a dual-pane file manager, a JMAP mail client, a terminal and a task manager.</dd></div>
+</dl>
+</div>
+</section>
+
+<section class="sec">
+<div class="wrap">
+<div class="cta" data-reveal="zoom">
+<canvas class="mesh" data-density=".7" aria-hidden="true"></canvas>
+<h2>Still curious?</h2>
+<p class="lead center">The two-minute animated tour on the home page is the fastest way in.</p>
+<div class="btns"><a class="btn primary" href="/#deck">Watch the tour</a><a class="btn" href="/history/">Read the history</a></div>
+</div>
+</div>
+</section>

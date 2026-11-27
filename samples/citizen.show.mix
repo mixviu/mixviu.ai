@@ -1,0 +1,7 @@
+-- greeter.mix: run it with `mix --serve greeter.mix`.
+-- One `on` handler is a complete Bus service. HELP, INFO and QUIT
+-- come free from the runtime, and HELP lists this command and its desc.
+on greeter.hello desc "Say hello to someone"
+  $who = $event.body.name ?? "world"
+  reply({greeting: "hello, " .. $who})
+end

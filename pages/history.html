@@ -1,0 +1,111 @@
+<section class="phead">
+<canvas class="mesh" data-density=".5" aria-hidden="true"></canvas>
+<div class="wrap center">
+<div class="eyebrow">History</div>
+<h1>Five restarts and<br><span class="grad">one stubborn idea.</span></h1>
+<p class="lead">Every program should have a front door that a script can knock on. That idea goes back to the Amiga. Getting it right on a modern Linux desktop, for people and AI agents at once, took a PHP tutorial, a Laravel mesh, a Rust umbrella project, an operating system and a fresh start. Here is the road, with links to the real commits wherever they are public.</p>
+<div class="eras">
+<a class="era-chip e-before" href="#before">2010 · before</a><a class="era-chip e-spe" href="#spe">2025 · SPE</a><a class="era-chip e-markweb" href="#markweb">2026 · markweb</a><a class="era-chip e-cosmix" href="#cosmix">2026 · CosMix</a><a class="era-chip e-mixos" href="#mixos">2026 · MixOS</a><a class="era-chip e-mixviu" href="#mixviu">2026 · MixViu</a>
+</div>
+</div>
+</section>
+
+<section class="sec">
+<div class="wrap">
+<div class="stats">
+<div class="stat" data-reveal data-d="0"><span class="num c-mixd" data-count="249">249</span><span class="lbl">SPE commits</span></div>
+<div class="stat" data-reveal data-d="90"><span class="num c-bus" data-count="3700" data-suffix="+">3,700+</span><span class="lbl">CosMix commits, public and archived</span></div>
+<div class="stat" data-reveal data-d="180"><span class="num c-viud" data-count="2894">2,894</span><span class="lbl">MixOS commits in 23 days</span></div>
+<div class="stat" data-reveal data-d="270"><span class="num c-mix" data-count="{{n:commits}}">{{n:commits}}</span><span class="lbl">MixViu commits on main</span></div>
+</div>
+
+<div class="timeline">
+<div class="fillbar" aria-hidden="true"></div>
+
+<div class="era e-before" id="before">
+<div class="era-head" data-reveal><span class="years">2010 — 2025</span><h2>Before the beginning</h2><p>Long before any of this, the same instinct shows up: make systems readable and scriptable as plain text.</p></div>
+<article class="ev" data-reveal><div class="card"><span class="date">2010-12-05</span><h3>midicomp</h3><p>A MIDI compiler that turns Standard MIDI Files into plain text and back again. A small, early taste of “turn the opaque thing into something you can read and edit”.</p><a class="sha" href="https://github.com/markc/midicomp">github.com/markc/midicomp</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2025-08-04</span><h3>sh</h3><p>A cross-platform Bash configuration toolkit that works across apt, pacman, apk and opkg systems. Its job later passed to <code>rc</code>, its Mix-shell twin.</p><a class="sha" href="https://github.com/markc/sh">github.com/markc/sh</a></div></article>
+</div>
+
+<div class="era e-spe" id="spe">
+<div class="era-head" data-reveal><span class="years">2025-12 — 2026-09 · markc/spe · 249 commits</span><h2>SPE: teach by building</h2><p>A PHP 8.5 micro-framework taught in ten progressive chapters, from the pipe operator to CRUDL with SQLite, with a pipeline that turned each chapter into a narrated video. Two habits started here and never left: build in small, explained steps, and make the video straight from the code.</p></div>
+<article class="ev" data-reveal><div class="card"><span class="date">2025-12-17</span><h3>SPE begins</h3><p>“Initial commit: SPE PHP 8.5 micro-framework tutorial.”</p><a class="sha" href="https://github.com/markc/spe/commit/334cdee">334cdee</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2025-12-18</span><h3>Video from code</h3><p>The upload step joins the tutorial-to-video pipeline. MixViu's daily episodes still work this way.</p><a class="sha" href="https://github.com/markc/spe/commit/b354b2b">b354b2b</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-01 — 2026-02</span><h3>ai.txt and dcs.spa</h3><p><a href="https://github.com/markc/aitxt">aitxt</a> proposes a plain-text file so AI agents can learn facts about a site instead of guessing (this site has one). <a href="https://github.com/markc/dcs.spa">dcs.spa</a> explores a dual-sidebar app shell with OKLCH colour schemes.</p></div></article>
+</div>
+
+<div class="era e-markweb" id="markweb">
+<div class="era-head" data-reveal><span class="years">2026-02 — 2026-05 · private, since retired</span><h2>markweb and AppMesh</h2><p>A Laravel 12, Inertia/React and FrankenPHP control platform for a mesh of three machines, each running an AI agent, a mail server and PostgreSQL, using markdown as the wire protocol. Its desktop half, AppMesh, named the idea that everything since has chased.</p></div>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-03</span><h3>A mesh of agents</h3><p>Three nodes over WireGuard, each with its own agent, talking in markdown. It worked, and it showed how many layers a web stack adds between an agent and the machine.</p></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-03</span><h3>The ARexx principle</h3><p>AppMesh set the goal: every desktop app becomes scriptable, through a small socket protocol called AMP. AMP is the ancestor of today's Bus.</p></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-05</span><h3>PHP steps back</h3><p>The PHP control plane, its database and its mail stack were switched off. What survived was the message-port model and the protocol, carried into Rust.</p></div></article>
+</div>
+
+<div class="era e-cosmix" id="cosmix">
+<div class="era-head" data-reveal><span class="years">2026-03 — 2026-10 · markc/cosmix · 2,339 public + 1,361 archived commits</span><h2>CosMix: ARexx in a Rust body</h2><p>The Mix language was born here. Over six months CosMix built a message bus with a signed trust root, a node daemon, mail and web daemons, a toolkit an agent could drive without screen scraping, a compositor on real hardware and the Quoin shell. It also tried, and switched off, a fully autonomous agent harness. Its lessons became the working method: cold review by two model families, and verify the artefact, not the report.</p></div>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-03-29</span><h3>Mix first light</h3><p>A working interpreter, shell and message-bus foundations. Within days it was the only scripting language; Lua, TOML scripting and later Bash went.</p></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-04-27</span><h3>130× faster Mix</h3><p>A bounded optimisation loop cut the interpreter's benchmarks from seconds to about 50 ms.</p></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-06-03</span><h3>A signed trust root</h3><p>One signed, rollback-protected inventory becomes the trust root for the whole mesh.</p></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-07-16</span><h3>An agent drives a live UI</h3><p>The toolkit controls a live audio mixer over the Bus, with no screen scraping. The idea works.</p></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-08-05</span><h3>First frames on real glass</h3><p>The CosMix compositor puts steady frames on real hardware through KMS.</p></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-08-16</span><h3>AMP becomes ABP</h3><p>The signed inventory becomes the only routing authority, and the protocol is renamed the Agent Bus Protocol.</p></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-08-30</span><h3>One repository, fresh history</h3><p>Three split repositories fold into one public repo with a one-command bootstrap, and the story so far is written up.</p><a class="sha" href="https://github.com/markc/cosmix/commit/028b7aa06">028b7aa06</a> · <a class="sha" href="https://github.com/markc/cosmix/commit/36d2271de">36d2271de</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-08-31</span><h3>Quoin, the shell</h3><p>Quoin's layer-shell host lands as the desktop shell. Quoin is still the name of MixViu's shell today.</p><a class="sha" href="https://github.com/markc/cosmix/commit/bcc2fd320">bcc2fd320</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-09-03</span><h3>Mix 0.63, Release A</h3><p>New builtins, handler events and a linter schema.</p><a class="sha" href="https://github.com/markc/cosmix/commit/1e7d853b8">1e7d853b8</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-09-14</span><h3>BusViewer</h3><p>A graphical inspector for the Bus: see every citizen and its commands.</p><a class="sha" href="https://github.com/markc/cosmix/commit/aac448782">aac448782</a></div></article>
+</div>
+
+<div class="era e-mixos" id="mixos">
+<div class="era-head" data-reveal><span class="years">2026-10-09 — 2026-10-31 · markc/mixos · 2,894 commits</span><h2>MixOS: the whole stack, daily</h2><p>“An agent-operable computing system: legible, modifiable, and reconstructible by design.” A Linux userland where every app is a service, every service speaks one Bus and Mix is the shell, running in its own virtual terminal on the real GPU. It proved the stack could be lived in. It also showed that carrying six months of earlier choices was a weight, and it became the frozen reference.</p></div>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-10-09</span><h3>Day one</h3><p>The project skeleton, then the Bus and node daemon, the Mix language and the egui toolkit, all on the first day.</p><a class="sha" href="https://github.com/markc/mixos/commit/2e18416bf">2e18416bf</a> · <a class="sha" href="https://github.com/markc/mixos/commit/e1e7d849c">e1e7d849c</a> · <a class="sha" href="https://github.com/markc/mixos/commit/d7e4bbe52">d7e4bbe52</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-10-11</span><h3>Dopus arrives</h3><p>The dual-pane file manager's engine moves in. Dopus is still one of the flagship apps.</p><a class="sha" href="https://github.com/markc/mixos/commit/9f1a21753">9f1a21753</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-10-12</span><h3>compd and Mix Scenes</h3><p>The compositor binary and a shell made of Mix scenes. The scene idea becomes central to viu.</p><a class="sha" href="https://github.com/markc/mixos/commit/893009201">893009201</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-10-13</span><h3>Email over JMAP</h3><p>A JMAP mail client: an engine crate with an egui shell.</p><a class="sha" href="https://github.com/markc/mixos/commit/a418a7a01">a418a7a01</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-10-15</span><h3>The Alien Cyclops</h3><p>The desktop gets its mascot: a white ring, open at the bottom, with one red eye. It is watching you from the top of this page.</p><a class="sha" href="https://github.com/markc/mixos/commit/cd0fd187e">cd0fd187e</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-10-16</span><h3>Monitor and inputd</h3><p>A task manager and the input broker join the desktop.</p><a class="sha" href="https://github.com/markc/mixos/commit/5771b00dc">5771b00dc</a></div></article>
+</div>
+
+<div class="era e-mixviu" id="mixviu">
+<div class="era-head" data-reveal><span class="years">2026-11-03 — today · mixviu/mixviu · {{n:commits}} commits</span><h2>MixViu: Mix first, measured, in the open</h2><p>A fresh start on three rules. Application behaviour is written in Mix, and Rust takes over only after a measured, diagnosed performance failure. Novel work is prototyped, surveyed and then built properly. And four engines, mix, mixd, viud and viu, live in one public repository where <code>main</code> changes only by pull request.</p></div>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-11-03</span><h3>Fresh start</h3><p>“mixviu: fresh start.” Licensed MIT OR Apache-2.0.</p><a class="sha" href="https://github.com/mixviu/mixviu/commit/5a2ab176">5a2ab176</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-11-05</span><h3>The Mix-first seed</h3><p>The workspace is seeded with the scene foundation. App behaviour starts in Mix from here on.</p><a class="sha" href="https://github.com/mixviu/mixviu/commit/794ad182">794ad182</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-11-06</span><h3>mixd is born; four engines meet</h3><p>The node daemon becomes the first personality of the multi-call headless host, and mix, mixd, viud and viu run together for the first time. Dopus's filesystem policy is rewritten in Mix the same day.</p><a class="sha" href="https://github.com/mixviu/mixviu/commit/5b25dff1">5b25dff1</a> · <a class="sha" href="https://github.com/mixviu/mixviu/commit/fc4d90ee">fc4d90ee</a> · <a class="sha" href="https://github.com/mixviu/mixviu/commit/f47e4c0f">f47e4c0f</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-11-08</span><h3>Pull request #1</h3><p>The labs land on main in one go, and from here every change arrives by pull request and CI, as if there were many contributors.</p><a class="sha" href="https://github.com/mixviu/mixviu/commit/60cb1270">60cb1270</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-11-09</span><h3>HDR on the compositor</h3><p>viud gains HDR output with Wayland colour management.</p><a class="sha" href="https://github.com/mixviu/mixviu/commit/b5fefbb6">b5fefbb6</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-11-10</span><h3>A terminal written in Mix</h3><p>Mix Term lands on main: a terminal whose behaviour is a Mix script.</p><a class="sha" href="https://github.com/mixviu/mixviu/commit/ad326896">ad326896</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-11-13</span><h3>Speed first, and screen recording</h3><p>Any commit on main can now become a “gold” build on the test desks; bugs are found there and fixed forward. The compositor learns to record 4K over the Bus.</p><a class="sha" href="https://github.com/mixviu/mixviu/commit/dd532684">dd532684</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-11-14</span><h3>MCP at the edge; MixOS retired</h3><p>A Model Context Protocol adapter, written for Mix, lets AI clients in without bypassing the Bus. MixOS becomes the frozen reference, and all work moves here.</p><a class="sha" href="https://github.com/mixviu/mixviu/commit/826110d0">826110d0</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-11-15</span><h3>BusTap and a neutral contract</h3><p>BusTap shows live Bus traffic. The viu drive contract drops every toolkit-specific name, so the toolkit underneath could change without breaking apps.</p><a class="sha" href="https://github.com/mixviu/mixviu/commit/59cc413c">59cc413c</a> · <a class="sha" href="https://github.com/mixviu/mixviu/commit/1af047c8">1af047c8</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-11-17 — 24</span><h3>Pure-Rust media</h3><p>An AV1 encoder, WebM streaming and demuxing, then Opus checked against the RFC test vectors, and finally <code>av</code> ships: timelines rendered to AV1 and Opus WebM with no ffmpeg.</p><a class="sha" href="https://github.com/mixviu/mixviu/commit/21644103">21644103</a> · <a class="sha" href="https://github.com/mixviu/mixviu/commit/75e0a792">75e0a792</a> · <a class="sha" href="https://github.com/mixviu/mixviu/commit/437e7ab1">437e7ab1</a> · <a class="sha" href="https://github.com/mixviu/mixviu/commit/0c2ff6cf">0c2ff6cf</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-11-19</span><h3>Bus security v2</h3><p>Authenticated transport identity and exact-key revocation: the Bus knows who is asking.</p><a class="sha" href="https://github.com/mixviu/mixviu/commit/17d28fbe">17d28fbe</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-11-25</span><h3>A merge queue and a memory</h3><p>Every pull request now lands through a serial merge queue with a full gate. The node daemon starts keeping a rotating history of Bus traffic: the first step towards a system that can show you what it did.</p><a class="sha" href="https://github.com/mixviu/mixviu/commit/4be9b1f4">4be9b1f4</a></div></article>
+<article class="ev" data-reveal><div class="card"><span class="date">2026-11-27</span><h3>Every app launchable, and this website</h3><p>Every user app gets a launcher and desktop entry. And mixviu.ai goes live: a site generated by a Mix script and served by mixd's webd.</p><a class="sha" href="https://github.com/mixviu/mixviu/commit/90e03006">90e03006</a></div></article>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec">
+<div class="wrap">
+<div class="center"><div class="eyebrow" data-reveal>In their own words</div></div>
+<div class="quote-rot" data-reveal>
+<blockquote class="quote">“People and AI agents use the same surfaces.”<cite>MixViu · docs/architecture.md</cite></blockquote>
+<blockquote class="quote">“Fix the language, not the script. A missing Mix primitive is a Mix bug.”<cite>CosMix · docs/history.md</cite></blockquote>
+<blockquote class="quote">“A mandatory prompt on a path an agent must drive is a bug.”<cite>CosMix · docs/history.md</cite></blockquote>
+<blockquote class="quote">“Verify the artefact, not the report.”<cite>CosMix · docs/history.md</cite></blockquote>
+<blockquote class="quote">“Every application exposed a named, addressable message port, and one REXX script could orchestrate across all of them.”<cite>Mix manual · on ARexx, 1987</cite></blockquote>
+</div>
+</div>
+</section>
+
+<section class="sec">
+<div class="wrap">
+<div class="cta" data-reveal="zoom">
+<canvas class="mesh" data-density=".7" aria-hidden="true"></canvas>
+<h2>The next chapter is being written today.</h2>
+<p class="lead center">Follow along in the open repository, where every change lands as a reviewed pull request.</p>
+<div class="btns"><a class="btn primary" href="{{gh}}">mixviu/mixviu on GitHub</a><a class="btn" href="{{gh}}/commits/main">Recent commits</a></div>
+</div>
+</div>
+</section>

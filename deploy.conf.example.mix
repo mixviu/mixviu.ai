@@ -1,0 +1,8 @@
+-- Copy to deploy.conf.mix (ignored by git) and fill in.
+{
+  host: "web1",                                       -- ssh alias of the web server
+  docroot: "/srv/example.com/web/app/public",         -- static web root
+  owner: "webd:webd",                                 -- owner for published files
+  url: "https://example.com",                         -- public URL for the smoke test
+  keep: [".well-known/"]                              -- paths in the docroot that rsync must not delete
+}

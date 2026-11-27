@@ -1,0 +1,8 @@
+-- Values are structured: lists and maps, not text to re-parse.
+$engines = ["mix", "mixd", "viud", "viu"]
+print(map($engines, fn($e) = upper($e)))
+
+$disk = {mount: "/", free_gb: 412, used_pct: 37}
+if $disk.used_pct < 80 then
+  print("plenty of room: " .. $disk.free_gb .. " GB free on " .. $disk.mount)
+end

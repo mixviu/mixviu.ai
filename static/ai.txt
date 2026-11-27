@@ -1,0 +1,56 @@
+---
+updated: 2026-11-27
+scope: /
+---
+
+# MixViu - an agent-first operating environment
+
+MixViu (said "Mix vee-yoo") is an open-source operating environment for
+Linux in which people and AI agents use the same surfaces. It is four
+engines in one repository, plus the Mix applications built on them:
+
+- mix: the login shell, REPL, script runner and manual, and the language
+  for automation and application behaviour. Values are structured; external
+  programs run by argv. Mix does not interpret natural language: agents do,
+  and they act by running Mix and calling Bus commands.
+- mixd: the headless host. One multi-call binary holding every server-side
+  personality (noded, maild, webd and others). No display code.
+- viud: the Wayland compositor only (scanout, rendering, input, capture,
+  window and output authority, and the `comp` Bus service).
+- viu: the widget toolkit and scene host. Scene documents describe
+  composition and bindings; Mix behaviours make the decisions.
+
+There is one transport, the Bus: `owner.verb` commands routed by the node
+daemon. Every application exposes its actions as data behind two commands,
+`<app>.actions` and `<app>.execute {id, params}`. Menus, keybindings, the
+CLI and agents all end in the same execute. MCP is an edge adapter only.
+
+Status: early and moving fast. It runs daily on its author's own desktops
+and servers (this site is served by mixd's webd), but there is no
+installer for other machines yet.
+
+Website: https://mixviu.ai
+How it works: https://mixviu.ai/how/
+The Mix language: https://mixviu.ai/mix/
+History: https://mixviu.ai/history/
+FAQ and glossary: https://mixviu.ai/faq/
+Source: https://github.com/mixviu/mixviu
+Architecture: https://github.com/mixviu/mixviu/blob/main/docs/architecture.md
+
+## Contact
+
+Mark Constable: mc@mixviu.ai
+
+## Facts
+
+- Licence: MIT OR Apache-2.0.
+- Maintainer: Mark Constable (Gold Coast, Australia), one human working
+  with several AI agents. Changes to main land only by pull request
+  through a merge queue.
+- Application behaviour is written in Mix. Rust holds the native
+  foundations; an app moves to Rust only after a measured, diagnosed
+  performance failure.
+- Lineage: ARexx (1987) -> SPE (2025) -> markweb and AppMesh (2026) ->
+  CosMix (2026) -> MixOS (October 2026, now frozen) -> MixViu (from
+  2026-11-03).
+- Mascot: the Alien Cyclops, a white ring open at the bottom with one red eye.

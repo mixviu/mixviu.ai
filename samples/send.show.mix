@@ -1,0 +1,10 @@
+-- Any script, any agent, the same one line: `send owner verb`.
+send greeter greeter.hello body={name: "Ada"}
+print($reply.greeting)          -- hello, Ada
+
+-- Ask an app what it can do, then do it. Menus, keys and agents
+-- all end in this same execute call.
+send dopus dopus.actions
+print(len($reply) .. " actions on offer")
+send dopus dopus.execute body={id: "view.refresh", params: {}}
+print("rc " .. $rc)             -- 0 delivered and accepted

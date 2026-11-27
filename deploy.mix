@@ -1,0 +1,35 @@
+#!/opt/mix/bin/mix
+-- version: 1.0.0
+-- Build and publish the site.
+--   mix deploy.mix
+-- Reads ./deploy.conf.mix (not in git; copy deploy.conf.example.mix). The
+-- docroot is synced with rsync --delete, so never edit files on the server.
+-- mixviu.ai is a plain static webd vhost: no CMS, so no "/" handler to replace.
+$root = dirname(realpath(script_path()))
+$conf_path = $root .. "/deploy.conf.mix"
+if not is_file($conf_path) then
+  raise("NO_DEPLOY_CONF", "copy deploy.conf.example.mix to deploy.conf.mix and fill it in")
+end
+$conf = validate(load_data($conf_path), {
+  host: {type: "string", nonblank: true}, docroot: {type: "string", nonblank: true},
+  owner: {type: "string", nonblank: true}, url: {type: "string", nonblank: true},
+  keep: {type: "list", items: {type: "string"}}
+})
+
+print(trim(run_argv_must(["/opt/mix/bin/mix", $root .. "/build.mix"])))
+
+$argv = ["rsync", "-a", "--delete", "--checksum", "--itemize-changes", "--chown=" .. $conf.owner, "--chmod=D755,F644"]
+for $k in $conf.keep
+  push($argv, "--exclude=" .. $k)
+end
+push($argv, $root .. "/dist/")
+push($argv, $conf.host .. ":" .. $conf.docroot .. "/")
+$r = run_argv_must($argv)
+print("rsync: " .. len(lines($r)) .. " items changed")
+
+-- Smoke test: every page must answer 200 from the live site.
+for $p in ["/", "/how/", "/mix/", "/history/", "/faq/", "/md/site.css", "/ai.txt"]
+  $c = run_argv(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", $conf.url .. $p], {timeout: 20})
+  print(trim($c.stdout) .. " " .. $conf.url .. $p)
+  if trim($c.stdout) != "200" then raise("SMOKE_FAILED", $p .. " answered " .. trim($c.stdout)) end
+end

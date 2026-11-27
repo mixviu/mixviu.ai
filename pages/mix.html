@@ -1,0 +1,122 @@
+<section class="phead">
+<canvas class="mesh" data-density=".5" aria-hidden="true"></canvas>
+<div class="wrap">
+<div class="eyebrow">The Mix language</div>
+<h1>A shell where talking to<br><span class="grad">the network is grammar.</span></h1>
+<p class="lead">Mix is an ARexx-inspired, Bus-native shell and scripting language, written in pure Rust. It is one language for one-off glue, daily shell work, long-running services and the behaviour of every MixViu app. Every runnable example below was executed by {{mix_version}} when this page was built on {{built}}; the output you see is real.</p>
+</div>
+</section>
+
+<section class="sec">
+<div class="wrap split">
+<div>
+<div class="eyebrow" data-reveal>The one-line mental model</div>
+<h2 data-reveal data-d="80">Read this first.</h2>
+<p class="lead" data-reveal data-d="140">Every variable wears a <code>$</code>. Strings join with <code>..</code>. Statements end at a newline or <code>;</code>. Blocks close with <code>end</code>. Results come back as structured maps, not string soup.</p>
+<ul class="ticks" data-reveal data-d="200">
+<li><code>"hi ${name}"</code> interpolates; a bare <code>$name</code> inside quotes is literal text.</li>
+<li><code>if</code> is an expression: <code>$x = if $ok then "yes" else "no" end</code>.</li>
+<li>Lambdas are terse: <code>fn($x) = $x * $x</code>.</li>
+<li><code>-- comments</code> run to the end of the line.</li>
+</ul>
+</div>
+<div>{{sample:values}}</div>
+</div>
+</section>
+
+<section class="sec">
+<div class="wrap">
+<div class="center">
+<div class="eyebrow" data-reveal>Side by side</div>
+<h2 data-reveal data-d="80">Text soup, or <span class="grad">structured values</span></h2>
+<p class="lead" data-reveal data-d="140">The same small job, two ways: find the busy hosts in a list and print them as JSON.</p>
+</div>
+<div class="vs">
+<div class="codeblk" data-reveal="left"><div class="hd">a typical shell pipeline</div><pre><code>printf '%s\n' "web1 web 0.42" "mail1 mail 1.87" \
+  "db1 data 2.31" "edge1 proxy 0.08" \
+| sort -k3 -n \
+| tee /dev/stderr \
+| awk '$3 &gt; 1.5 {print $1}' \
+| jq -R . | jq -sc .
+# three tools, three syntaxes, and every field is
+# a position in a line of text</code></pre></div>
+{{sample:data}}
+</div>
+</div>
+</section>
+
+<section class="sec">
+<div class="wrap split rev">
+<div>
+<div class="eyebrow" data-reveal>Processes</div>
+<h2 data-reveal data-d="80">Run programs without quoting games.</h2>
+<p class="lead" data-reveal data-d="140">External programs run from an argv list. There is no word splitting to defend against, and the result is a map with the exit code, both output streams, timing and whether it timed out.</p>
+<ul class="ticks" data-reveal data-d="200"><li><code>run_argv</code> returns the result; <code>run_argv_must</code> raises a coded error on failure.</li><li><code>ssh_mix(host, source, {bindings})</code> runs Mix on another machine, with values passed as data, not spliced into text.</li></ul>
+</div>
+<div>{{sample:argv}}</div>
+</div>
+</section>
+
+<section class="sec">
+<div class="wrap split">
+<div>
+<div class="eyebrow" data-reveal>Errors</div>
+<h2 data-reveal data-d="80">Fail closed, with a code.</h2>
+<p class="lead" data-reveal data-d="140"><code>raise(CODE, message)</code> stops with a machine-readable code. <code>try … catch $msg, $err</code> gets the message and the code. Scripts and agents act on codes; people read the message.</p>
+</div>
+<div>{{sample:errors}}</div>
+</div>
+</section>
+
+<section class="sec">
+<div class="wrap">
+<div class="center">
+<div class="eyebrow" data-reveal>The Bus keywords</div>
+<h2 data-reveal data-d="80"><code class="c-mix">send</code>, <code class="c-bus">emit</code>, <code class="c-viu">on</code>, <code class="c-mixd">reply</code></h2>
+<p class="lead" data-reveal data-d="140">Messaging is part of the language, not a library. <code>send</code> makes a call and fills <code>$reply</code> and <code>$rc</code>. <code>on</code> declares a handler. Run a file with <code>mix --serve</code> and it becomes a supervised Bus citizen, with reconnects and the standard commands handled for you. With no Bus present, <code>send</code> sets <code>$rc</code> to -3 and the script carries on.</p>
+</div>
+<div class="grid g2">
+{{sample:citizen.show}}
+{{sample:send.show}}
+</div>
+</div>
+</section>
+
+<section class="sec">
+<div class="wrap split rev">
+<div>
+<div class="eyebrow" data-reveal>Lineage</div>
+<h2 data-reveal data-d="80">From the Amiga to the agent era.</h2>
+<p class="lead" data-reveal data-d="140">ARexx (1987) gave every AmigaOS application a named, addressable message port, and one script could orchestrate all of them. Mix updates that model for networks of machines and Rust services.</p>
+<p data-reveal data-d="200">An early sketch of the same role ran on Lua. It was removed once the pure-Rust interpreter caught up, and Mix has held the role alone since. The <a href="/history/">history page</a> has the whole story.</p>
+</div>
+<div class="stage" data-reveal="left">
+<svg class="dg" viewBox="0 0 560 300" aria-hidden="true">
+<path class="busline a grow" data-d="100" d="M40 150 H520"/>
+<g class="a drop" data-d="300"><circle cx="90" cy="150" r="34" class="tint-mixd k-mixd" stroke-width="2"/><text x="90" y="146" text-anchor="middle" font-size="13">ARexx</text><text x="90" y="164" text-anchor="middle" class="lbl">1987</text></g>
+<g class="a drop" data-d="600"><circle cx="230" cy="150" r="34" class="tint-viud k-viud" stroke-width="2"/><text x="230" y="146" text-anchor="middle" font-size="13">Lua</text><text x="230" y="164" text-anchor="middle" class="lbl">sketch</text></g>
+<g class="a drop" data-d="900"><circle cx="370" cy="150" r="34" class="tint-bus k-bus" stroke-width="2"/><text x="370" y="146" text-anchor="middle" font-size="13">Mix</text><text x="370" y="164" text-anchor="middle" class="lbl">2026</text></g>
+<g class="a drop" data-d="1200"><circle cx="490" cy="150" r="34" class="tint-mix k-mix" stroke-width="2"/><text x="490" y="146" text-anchor="middle" font-size="13">today</text><text x="490" y="164" text-anchor="middle" class="lbl">{{mix_version}}</text></g>
+<text x="230" y="220" text-anchor="middle" class="lbl a" data-d="800">removed at parity</text>
+<path d="M205 125 L255 175 M255 125 L205 175" stroke="var(--eye)" stroke-width="3" stroke-linecap="round" class="a" data-d="1000"/>
+<circle r="7" class="f-mix"><animateMotion dur="3.5s" repeatCount="indefinite" path="M40 150 H520"/></circle>
+</svg>
+</div>
+</div>
+</section>
+
+<section class="sec">
+<div class="narrow">
+<div class="center">
+<div class="eyebrow" data-reveal>Learning Mix</div>
+<h2 data-reveal data-d="80">The binary is the manual.</h2>
+</div>
+<div class="gloss" data-reveal>
+<div><dt>mix man overview</dt><dd>The mental model, why Mix exists and where it came from.</dd></div>
+<div><dt>mix man gotchas</dt><dd>The errata: what looks like Bash or Python but means something else.</dd></div>
+<div><dt>mix builtins NAME</dt><dd>The exact contract of any builtin, straight from the binary you are running.</dd></div>
+<div><dt>mix lint FILE</dt><dd>Catches shadowed builtins, undefined globals and slot-sensitive mistakes before they run.</dd></div>
+</div>
+<p class="center" data-reveal><br>The source lives in the public repository: <a href="{{gh}}/tree/main/engines/mix">engines/mix</a>, <a href="{{gh}}/tree/main/libraries/mix">libraries/mix</a> and <a href="{{gh}}/tree/main/libraries/mix-shell">libraries/mix-shell</a>.</p>
+</div>
+</section>

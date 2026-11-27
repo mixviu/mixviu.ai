@@ -1,0 +1,8 @@
+#!/opt/mix/bin/mix
+-- version: 1.0.0
+-- Local preview of ./dist on http://127.0.0.1:8098 (run build.mix first).
+--   mix serve.mix [seconds]     default: until Ctrl-C
+$root = dirname(realpath(script_path()))
+$a = args()
+$secs = if len($a) > 0 then to_number($a[0]) else 0 end
+http_serve($root .. "/dist", {port: 8098, duration: $secs})

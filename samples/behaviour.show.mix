@@ -1,0 +1,12 @@
+-- osd behaviour (apps/osd/app.mix, trimmed): the Mix side decides.
+fn sync_model()
+  $model = $core.listing($state.osd, monotonic())
+  send "viu-local" "scenes.model" body={generation: $ctx.generation, value: $model}
+end
+
+fn refresh_windows()
+  send $comp "comp.windows.list" body={}          -- ask viud, over the Bus
+  if $rc != 0 then return false end
+  for $w in $reply.windows $state.windows[to_string($w.id)] = $w end
+  return true
+end

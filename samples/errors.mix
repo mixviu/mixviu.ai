@@ -1,0 +1,15 @@
+-- Fail closed, with a code a script or an agent can act on.
+fn parse_port($s)
+  $n = to_number($s)
+  if $n == nil or $n < 1 or $n > 65535 then
+    raise("BAD_PORT", "not a port: " .. $s)
+  end
+  return $n
+end
+
+try
+  parse_port("http")
+catch $msg, $err
+  print("refused: " .. $err.code .. " (" .. $msg .. ")")
+end
+print("ok: " .. parse_port("8443"))

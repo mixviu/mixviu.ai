@@ -1,0 +1,5 @@
+-- Programs run by argv: no quoting games, and the result is a map.
+$r = run_argv(["echo", "hello from a real process"])
+print("exit code: " .. $r.exit_code)
+print("stdout:    " .. trim($r.stdout))
+print("keys:      " .. join(sort(keys($r)), ", "))

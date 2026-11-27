@@ -1,0 +1,236 @@
+<section class="phead">
+<canvas class="mesh" data-density=".5" aria-hidden="true"></canvas>
+<div class="wrap">
+<div class="eyebrow">How it works</div>
+<h1>One Bus. Four engines.<br><span class="grad">Two commands per app.</span></h1>
+<p class="lead">This page takes MixViu apart, one piece at a time. Each chapter animates as you reach it. If you only remember one idea: everything is a Bus citizen, and every app's abilities are data.</p>
+<div class="eras">
+<a class="era-chip" href="#bus">01 the Bus</a><a class="era-chip" href="#mix">02 mix</a><a class="era-chip" href="#mixd">03 mixd</a><a class="era-chip" href="#viud">04 viud</a><a class="era-chip" href="#viu">05 viu</a><a class="era-chip" href="#actions">06 actions</a><a class="era-chip" href="#bounds">07 boundaries</a><a class="era-chip" href="#next">08 what's next</a>
+</div>
+</div>
+</section>
+
+<section class="chapter" id="bus">
+<div class="wrap split">
+<div>
+<span class="num" data-reveal>01</span>
+<div class="eyebrow c-bus" data-reveal>The Bus</div>
+<h2 data-reveal data-d="80">A message port for everything.</h2>
+<p class="lead" data-reveal data-d="140">In 1987 the Amiga's ARexx gave every application a named message port, and one script could drive them all. MixViu does the same thing for a whole network of machines.</p>
+<ul class="ticks" data-reveal data-d="200">
+<li>Every command is named <code>owner.verb</code>, like <code>maild.accounts</code> or <code>comp.windows.list</code>.</li>
+<li>The node daemon, <code>noded</code>, routes each message and checks the sender's identity before it is delivered.</li>
+<li>Every reply carries a numeric <code>rc</code>: 0 accepted, 1–9 accepted with a warning, 10 and above refused, below zero a local failure.</li>
+<li>Services announce changes as topics, and anyone allowed can subscribe.</li>
+<li>Every citizen answers <code>HELP</code>, <code>INFO</code> and <code>QUIT</code> without writing a line for them.</li>
+</ul>
+</div>
+<div class="stage" data-reveal="right">
+<svg class="dg" viewBox="0 0 560 420" aria-hidden="true">
+<circle cx="280" cy="210" r="150" fill="none" class="k-bus spinme" stroke-dasharray="3 9" stroke-width="1.5"/>
+<g class="a" data-d="100"><circle cx="280" cy="210" r="48" class="tint-bus k-bus" stroke-width="2.5"/><text x="280" y="206" text-anchor="middle" class="t-bus" font-weight="700">noded</text><text x="280" y="226" text-anchor="middle" class="lbl">routes · checks</text></g>
+<path class="wire draw a" data-d="300" d="M280 162 V70"/><path class="wire draw a" data-d="350" d="M322 186 L420 120"/><path class="wire draw a" data-d="400" d="M322 234 L420 300"/><path class="wire draw a" data-d="450" d="M280 258 V350"/><path class="wire draw a" data-d="500" d="M238 234 L140 300"/><path class="wire draw a" data-d="550" d="M238 186 L140 120"/>
+<g font-size="14">
+<g class="a drop" data-d="600"><rect x="230" y="36" width="100" height="36" rx="10" class="box k-mix"/><text x="280" y="59" text-anchor="middle" class="t-mix">mix</text></g>
+<g class="a drop" data-d="700"><rect x="400" y="94" width="110" height="36" rx="10" class="box k-viud"/><text x="455" y="117" text-anchor="middle" class="t-viud">comp</text></g>
+<g class="a drop" data-d="800"><rect x="400" y="290" width="110" height="36" rx="10" class="box k-mixd"/><text x="455" y="313" text-anchor="middle" class="t-mixd">maild</text></g>
+<g class="a drop" data-d="900"><rect x="230" y="348" width="100" height="36" rx="10" class="box k-viu"/><text x="280" y="371" text-anchor="middle" class="t-viu">email</text></g>
+<g class="a drop" data-d="1000"><rect x="50" y="290" width="110" height="36" rx="10" class="box k-viu"/><text x="105" y="313" text-anchor="middle" class="t-viu">dopus</text></g>
+<g class="a drop" data-d="1100"><rect x="50" y="94" width="110" height="36" rx="10" class="box k-viud"/><text x="105" y="117" text-anchor="middle" class="t-viud">agent</text></g>
+</g>
+<circle r="6" class="f-mix"><animateMotion dur="2.4s" repeatCount="indefinite" path="M280 72 V162 L322 234 L420 300"/></circle>
+<circle r="6" class="f-viud"><animateMotion dur="2.8s" begin="-.8s" repeatCount="indefinite" path="M140 120 L238 186 L238 234 L140 300"/></circle>
+<circle r="6" class="f-viu"><animateMotion dur="3.2s" begin="-1.6s" repeatCount="indefinite" path="M280 350 V258 L322 186 L420 120"/></circle>
+</svg>
+</div>
+</div>
+<div class="wrap grid g2">
+{{sample:citizen.show}}
+{{sample:send.show}}
+</div>
+</section>
+
+<section class="chapter" id="mix">
+<div class="wrap split rev">
+<div>
+<span class="num" data-reveal>02</span>
+<div class="eyebrow c-mix" data-reveal>mix · the shell</div>
+<h2 data-reveal data-d="80">A shell that hands you data, not text.</h2>
+<p class="lead" data-reveal data-d="140">mix is the login shell, the REPL, the script runner and the manual. It is also the language every MixViu app's behaviour is written in.</p>
+<ul class="ticks" data-reveal data-d="200">
+<li>Variables always wear a <code>$</code>; joining strings is <code>..</code>; blocks close with <code>end</code>.</li>
+<li>Programs run by argv lists, so a filename with a space is just a filename.</li>
+<li>Config files (<code>.conf.mix</code>) are strict data: they are parsed, never executed.</li>
+<li>Mix has no natural-language mode. An agent turns your words into Mix; Mix does exactly what it says.</li>
+</ul>
+<p data-reveal data-d="260"><a href="/mix/">Read the full tour of Mix →</a></p>
+</div>
+<div>
+{{sample:values}}
+</div>
+</div>
+</section>
+
+<section class="chapter" id="mixd">
+<div class="wrap split">
+<div>
+<span class="num" data-reveal>03</span>
+<div class="eyebrow c-mixd" data-reveal>mixd · the headless host</div>
+<h2 data-reveal data-d="80">One binary on every server.</h2>
+<p class="lead" data-reveal data-d="140">mixd is a multi-call binary: the Mix engine's service profile plus every headless personality. The name it is started under picks the job, so <code>maild</code> and <code>webd</code> can simply be links to <code>mixd</code>.</p>
+<ul class="ticks" data-reveal data-d="200">
+<li><code>mixd serve</code> runs Mix services as Bus citizens.</li>
+<li>No display, GPU, input or audio library is linked in. A release gate checks it.</li>
+<li>Before anyone writes a new Rust daemon, the job is tried as a Mix script first.</li>
+<li>This website is served by <code>webd</code>, one of mixd's personalities.</li>
+</ul>
+</div>
+<div class="stage" data-reveal="right">
+<svg class="dg" viewBox="0 0 560 210" aria-hidden="true">
+<g class="a" data-d="50"><polygon points="280,30 340,64 340,132 280,166 220,132 220,64" class="tint-mixd k-mixd" stroke-width="2.5"/><text x="280" y="104" text-anchor="middle" class="t-mixd" font-size="22" font-weight="700">mixd</text></g>
+<polygon points="280,12 356,56 356,140 280,184 204,140 204,56" fill="none" class="k-mixd spinme" stroke-dasharray="4 10"/>
+<path class="flow k-mixd a" data-d="300" d="M340 98 H520"/><path class="flow k-mixd a" data-d="300" d="M220 98 H40"/>
+<text x="280" y="204" text-anchor="middle" class="lbl a" data-d="500">argv[0] → personality</text>
+</svg>
+<div class="fan">
+<span data-d="300">noded</span><span data-d="360">maild</span><span data-d="420">webd</span><span data-d="480">dnsd</span><span data-d="540">blobd</span><span data-d="600">hostd</span><span data-d="660">settingsd</span><span data-d="720">indexd</span><span data-d="780">notifyd</span><span data-d="840">av</span><span data-d="900">toolsd</span><span data-d="960">peersd</span><span data-d="1020">agentd</span><span data-d="1080">exportd</span><span data-d="1140">monitord</span><span data-d="1200">clipd</span><span data-d="1260">daylight</span><span data-d="1320">…</span>
+</div>
+<p class="lbl center c-muted">services in the repository today: {{n:services}}</p>
+</div>
+</div>
+</section>
+
+<section class="chapter" id="viud">
+<div class="wrap split rev">
+<div>
+<span class="num" data-reveal>04</span>
+<div class="eyebrow c-viud" data-reveal>viud · the compositor</div>
+<h2 data-reveal data-d="80">It owns the glass, and nothing more.</h2>
+<p class="lead" data-reveal data-d="140">viud is a Wayland compositor: scanout, rendering, input, screen capture, and the final say over windows and outputs, including the hot corners and edges. It contains no widget toolkit.</p>
+<ul class="ticks" data-reveal data-d="200">
+<li>It answers on the Bus as <code>comp</code>: list windows, place them, watch changes, record the screen.</li>
+<li>Agents get their own input seat, offered only to apps you allow. Your seat stays yours.</li>
+<li>An agent asking to drive a window that has not opted in is refused, with the setting to change.</li>
+<li>HDR output and colour management are already in.</li>
+</ul>
+</div>
+<div class="stage" data-reveal="left">
+<div class="desk">
+<div class="panel"><span>Quoin</span><span>term</span><span>dopus</span><span>monitor</span><span>10:42</span></div>
+<div class="win w1"><div class="tb"><i></i><i></i><i></i><span>term</span></div><div class="rows"><b></b><b></b><b></b><b></b></div></div>
+<div class="win w2"><div class="tb"><i></i><i></i><i></i><span>dopus</span></div><div class="rows"><b></b><b></b><b></b><b></b></div></div>
+<div class="win w3"><div class="tb"><i></i><i></i><i></i><span>monitor</span></div><div class="rows"><b></b><b></b><b></b></div></div>
+<svg class="cursor" viewBox="0 0 20 24" aria-hidden="true"><path d="M2 2v18l5-5 4 8 3-1.5-4-8h7z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg>
+<span class="agentmark">agent seat · opted in</span>
+</div>
+</div>
+</div>
+</section>
+
+<section class="chapter" id="viu">
+<div class="wrap">
+<div class="split">
+<div>
+<span class="num" data-reveal>05</span>
+<div class="eyebrow c-viu" data-reveal>viu · the toolkit</div>
+<h2 data-reveal data-d="80">Scenes describe. Mix decides.</h2>
+<p class="lead" data-reveal data-d="140">A viu app is a scene document and a Mix behaviour. The scene names widgets and binds their properties to a model. The behaviour updates the model when something happens; viu redraws only what changed.</p>
+<ul class="ticks" data-reveal data-d="200">
+<li>The panel, launcher and on-screen displays use the same widgets as app windows.</li>
+<li>Behaviour starts in Mix. An app moves to Rust only after a measured, diagnosed performance failure, never just because it is big.</li>
+<li>The aim: about 95% of native Rust speed, with an edit-to-usable loop at least twice as fast.</li>
+</ul>
+</div>
+<div class="morph" data-demo data-reveal="right">
+<div class="codeblk"><div class="hd">the model, changing</div><pre><code class="model">$model = {…}</code></pre></div>
+<div class="arrow">→</div>
+<div class="osd"><div class="t">Volume</div><div class="b">Speakers · 40%</div><div class="meter"><i></i></div></div>
+</div>
+</div>
+<div class="grid g2">
+{{sample:scene.show}}
+{{sample:behaviour.show}}
+</div>
+</div>
+</section>
+
+<section class="chapter" id="actions">
+<div class="wrap split rev">
+<div>
+<span class="num" data-reveal>06</span>
+<div class="eyebrow" data-reveal>actions · execute</div>
+<h2 data-reveal data-d="80">Abilities are data.</h2>
+<p class="lead" data-reveal data-d="140">Every application exposes what it can do behind two commands. <code>&lt;app&gt;.actions</code> returns the list: id, label, menu, shortcut, whether it is enabled and, if not, why. <code>&lt;app&gt;.execute {id, params}</code> runs one.</p>
+<ul class="ticks" data-reveal data-d="200">
+<li>Menus, keybindings, the command line and agents all end in the same <code>execute</code>.</li>
+<li>Parameters are typed, so a form can be drawn from them and a bad call is refused before it runs.</li>
+<li>MCP, for AI clients that speak it, is a small adapter written in Mix. It offers a few generic tools, never one per action, and never goes around the Bus.</li>
+</ul>
+</div>
+<div class="codeblk" data-reveal="left"><div class="hd">monitor.actions (first three, from the app's registry)</div><pre><code>[
+  {id: "help.macros",  label: "Macros",      menu: "Help",
+   class: "intent", enabled: true, shortcut: nil},
+  {id: "file.refresh", label: "Refresh now", menu: "File",
+   class: "intent", enabled: true, shortcut: "Ctrl+R"},
+  {id: "file.quit",    label: "Quit",        menu: "File",
+   class: "intent", enabled: true, shortcut: "Ctrl+Q"},
+  …
+]</code></pre></div>
+</div>
+</section>
+
+<section class="chapter" id="bounds">
+<div class="wrap split">
+<div>
+<span class="num" data-reveal>07</span>
+<div class="eyebrow" data-reveal>Boundaries</div>
+<h2 data-reveal data-d="80">Engines never link each other.</h2>
+<p class="lead" data-reveal data-d="140">The four engines share exactly two things: the Mix library and the Bus crate. Every other boundary is the Bus. That keeps each one small enough to reason about, and replaceable.</p>
+<ul class="ticks" data-reveal data-d="200">
+<li>Foreign C code inside MixViu binaries is limited to a short, named list, each with an exit path.</li>
+<li>The <code>mix</code> binary, every server's login shell, carries nothing desktop-only.</li>
+<li>Everything lives in one public repository, and <code>main</code> changes only through reviewed pull requests and a merge queue.</li>
+</ul>
+</div>
+<div class="stage" data-reveal="right">
+<svg class="dg" viewBox="0 0 560 360" aria-hidden="true">
+<g font-size="16" font-weight="700">
+<g class="a" data-d="100"><rect x="30" y="30" width="200" height="80" rx="14" class="tint-mix k-mix" stroke-width="2"/><text x="130" y="77" text-anchor="middle" class="t-mix">mix</text></g>
+<g class="a" data-d="200"><rect x="330" y="30" width="200" height="80" rx="14" class="tint-mixd k-mixd" stroke-width="2"/><text x="430" y="77" text-anchor="middle" class="t-mixd">mixd</text></g>
+<g class="a" data-d="300"><rect x="30" y="250" width="200" height="80" rx="14" class="tint-viud k-viud" stroke-width="2"/><text x="130" y="297" text-anchor="middle" class="t-viud">viud</text></g>
+<g class="a" data-d="400"><rect x="330" y="250" width="200" height="80" rx="14" class="tint-viu k-viu" stroke-width="2"/><text x="430" y="297" text-anchor="middle" class="t-viu">viu</text></g>
+</g>
+<g class="a" data-d="700"><rect x="190" y="150" width="180" height="60" rx="30" class="tint-bus k-bus" stroke-width="2"/><text x="280" y="176" text-anchor="middle" class="t-bus" font-size="13">Mix library</text><text x="280" y="196" text-anchor="middle" class="t-bus" font-size="13">+ Bus crate</text></g>
+<path class="flow k-bus a" data-d="900" d="M130 110 L220 155"/><path class="flow k-bus a" data-d="950" d="M430 110 L340 155"/><path class="flow k-bus a" data-d="1000" d="M130 250 L220 205"/><path class="flow k-bus a" data-d="1050" d="M430 250 L340 205"/>
+<g class="a" data-d="1300" stroke="var(--eye)" stroke-width="3" stroke-linecap="round"><path d="M240 70 L320 70"/><path d="M270 60 l20 20 M290 60 l-20 20"/><path d="M240 290 L320 290"/><path d="M270 280 l20 20 M290 280 l-20 20"/></g>
+<text x="280" y="350" text-anchor="middle" class="lbl a" data-d="1500">shared: two crates · everything else: the Bus</text>
+</svg>
+</div>
+</div>
+</section>
+
+<section class="chapter" id="next">
+<div class="wrap">
+<div class="center">
+<span class="num" data-reveal>08</span>
+<div class="eyebrow" data-reveal>Direction, not yet built</div>
+<h2 data-reveal data-d="80">Where it is heading</h2>
+<p class="lead" data-reveal data-d="140">Two ideas shape the next stretch. Both are decisions with plans behind them, not finished features.</p>
+</div>
+<div class="grid g2">
+<article class="card hover engine e-viud" data-reveal data-d="0"><span class="spot"></span><h3>agent UI</h3><span class="role">Agent-generated interfaces</span><p>An agent composes a scene from the existing widget catalogue, binds it only to declared actions, and viu shows it as a clearly marked agent surface. Today agents drive the UI through actions and by editing scene files.</p></article>
+<article class="card hover engine e-bus" data-reveal data-d="100"><span class="spot"></span><h3>.history</h3><span class="role">Self-disclosure</span><p>MixViu should be able to show any authorised person what any part of it did. Every service gets one <code>&lt;svc&gt;.history</code> verb with the same row shape; the node daemon's Bus history (metadata only, kept for 30 days) came first.</p></article>
+</div>
+</div>
+</section>
+
+<section class="sec">
+<div class="wrap">
+<div class="cta" data-reveal="zoom">
+<canvas class="mesh" data-density=".7" aria-hidden="true"></canvas>
+<h2>See the code behind it.</h2>
+<p class="lead center">The Mix page runs every runnable example when this site is built and shows you the real output.</p>
+<div class="btns"><a class="btn primary" href="/mix/">The Mix language</a><a class="btn" href="{{gh}}/blob/main/docs/architecture.md">Read the architecture</a></div>
+</div>
+</div>
+</section>
