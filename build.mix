@@ -215,4 +215,32 @@ for $u in $urls
 end
 write_file($dist .. "/sitemap.xml", $sm .. "</urlset>\n")
 
-print("built " .. len($pages) .. " pages into dist/ (" .. $n.commits .. " commits, " .. $n.mix_files .. " Mix files, " .. $mix_version .. ")")
+-- ---------------------------------------------------------------- precompress
+-- webd (since mixviu/mixviu #314) serves foo.css.br / foo.css.gz beside foo.css
+-- to clients that accept them. Mix has no compression builtin yet (TODO-mix),
+-- so this calls the gzip and brotli programs at the edge. A sibling is kept
+-- only when it is smaller, and each one is checked by decompressing it.
+$zipped = 0
+$saved = 0
+for $f in glob($dist .. "/**/*")
+  $ext = lower(split(basename($f), ".")[-1] ?? "")
+  if is_file($f) and contains(["html", "css", "js", "svg", "txt", "xml"], $ext) then
+    $orig = read_file($f)
+    for $z in [{ext: ".gz", argv: ["gzip", "-9", "-n", "-k", "-f", $f], check: ["gzip", "-d", "-c", $f .. ".gz"]},
+               {ext: ".br", argv: ["brotli", "-q", "11", "-k", "-f", $f], check: ["brotli", "-d", "-c", $f .. ".br"]}]
+      run_argv_must($z.argv)
+      $out = $f .. $z.ext
+      if run_argv_must($z.check) != $orig then raise("PRECOMPRESS", $out .. " does not round-trip") end
+      $sz = stat($out).size
+      $osz = stat($f).size
+      if $sz >= $osz then
+        remove($out)
+      else
+        $zipped = $zipped + 1
+        $saved = $saved + $osz - $sz
+      end
+    end
+  end
+end
+
+print("built " .. len($pages) .. " pages into dist/ (" .. $n.commits .. " commits, " .. $n.mix_files .. " Mix files, " .. $mix_version .. "); " .. $zipped .. " precompressed siblings")
