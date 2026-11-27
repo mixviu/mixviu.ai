@@ -272,6 +272,25 @@ ok rc 0 — same action as Ctrl+R or the File menu
 </div>
 </section>
 
+<section class="sec" id="where">
+<div class="wrap">
+<div class="center">
+<div class="eyebrow" data-reveal>Where it runs</div>
+<h2 data-reveal data-d="80">A desktop in a container, <span class="grad">on Proxmox</span></h2>
+<p class="lead" data-reveal data-d="160">It sounds odd: a hypervisor under your desktop. But each MixViu desktop on the author's machines is a Proxmox container, with its own screen on its own virtual terminal, and the servers run the same way. Proxmox is the recommended foundation, not a requirement.</p>
+</div>
+<div class="grid g3">
+<article class="card hover" data-reveal data-d="0"><span class="spot"></span><h3>Proxmox VE <span class="tag">recommended</span></h3><p>Desktops and servers as containers. Snapshot before every upgrade, roll back in seconds, clone a whole desktop, run several on one machine. This is how MixViu is built and tested today.</p></article>
+<article class="card hover" data-reveal data-d="90"><span class="spot"></span><h3>Bare metal <span class="tag">planned</span></h3><p>MixViu straight onto a Linux machine, without a hypervisor. The engines do not depend on Proxmox: <code>mix</code> already runs as the login shell on plain servers.</p></article>
+<article class="card hover" data-reveal data-d="180"><span class="spot"></span><h3>spawnd containers <span class="tag">planned</span></h3><p>Lightweight containers managed by MixViu itself, for a machine where you want isolation but not a full Proxmox install.</p></article>
+</div>
+<div class="grid g2 where-why">
+<div class="card" data-reveal="left"><h4>Why Proxmox and Proxmox Backup Server</h4><ul class="ticks"><li>Every upgrade starts with a snapshot, so a bad build costs a rollback, not a reinstall</li><li>Backup Server keeps incremental, deduplicated backups of entire desktops</li><li>A desktop is a container you can clone, move to another host or restore anywhere</li><li>Networking, firewall, certificates and notifications come built in, so MixViu builds less of its own</li></ul></div>
+<div class="card" data-reveal="right"><h4>Still being worked out</h4><ul class="ticks"><li>Getting keyboard, mouse and GPU into a container cleanly: <code>inputd</code> and a udev forwarder handle this now</li><li>Moving the network between machines from the original custom WireGuard mesh to Proxmox SDN</li><li>Installers for bare metal and spawnd</li></ul></div>
+</div>
+</div>
+</section>
+
 <section class="sec">
 <div class="wrap">
 <div class="center">
@@ -296,7 +315,7 @@ ok rc 0 — same action as Ctrl+R or the File menu
 </div>
 <div class="status">
 <div class="card now" data-reveal data-d="0"><h4>Working now</h4><ul><li>mix as a daily login shell</li><li>mixd running real mail and web sites</li><li>viud desktops with Dopus, Email, Term, Monitor, Prefs</li><li>Bus actions across every app</li><li>pure-Rust AV1 + Opus media</li></ul></div>
-<div class="card next" data-reveal data-d="90"><h4>Being built</h4><ul><li>agent-generated UI, clearly marked as such</li><li>a full Bus history any authorised person can read</li><li>the native deck and media apps</li><li>easier installs beyond the author's own machines</li></ul></div>
+<div class="card next" data-reveal data-d="90"><h4>Being built</h4><ul><li>agent-generated UI, clearly marked as such</li><li>a full Bus history any authorised person can read</li><li>the native deck and media apps</li><li>Proxmox SDN networking and cleaner input into desktop containers</li><li>easier installs beyond the author's own machines</li></ul></div>
 <div class="card not" data-reveal data-d="180"><h4>Not the goal</h4><ul><li>a chatbot glued onto an old desktop</li><li>a hidden agent API that skips your permissions</li><li>natural language inside the shell: agents do that part</li></ul></div>
 </div>
 </div>
