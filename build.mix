@@ -141,6 +141,7 @@ fn layout($p, $body)
 <link rel="preload" href="/md/fonts/jetbrains.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/md/site.css?v=${vcss}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="prefetch" href="/ai.txt">
 <meta property="og:site_name" content="MixViu">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${title}">

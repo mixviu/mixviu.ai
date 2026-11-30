@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-27
+updated: 2026-11-30
 scope: /
 ---
 
@@ -13,21 +13,35 @@ engines in one repository, plus the Mix applications built on them:
   for automation and application behaviour. Values are structured; external
   programs run by argv. Mix does not interpret natural language: agents do,
   and they act by running Mix and calling Bus commands.
-- mixd: the headless host. One multi-call binary holding every server-side
-  personality (noded, maild, webd and others). No display code.
+- mixd: the headless host. One multi-call binary holding the Mix service
+  profile and every headless personality (noded, maild, webd and others).
+  `mixd serve` runs Mix services as Bus citizens. No display code.
 - viud: the Wayland compositor only (scanout, rendering, input, capture,
-  window and output authority, and the `comp` Bus service).
+  window and output authority, and the `comp` Bus service). No widget
+  toolkit.
 - viu: the widget toolkit and scene host. Scene documents describe
-  composition and bindings; Mix behaviours make the decisions.
+  composition and bindings; Mix behaviours make the decisions. The same
+  widgets serve shell surfaces and ordinary application windows.
 
 There is one transport, the Bus: `owner.verb` commands routed by the node
 daemon. Every application exposes its actions as data behind two commands,
-`<app>.actions` and `<app>.execute {id, params}`. Menus, keybindings, the
-CLI and agents all end in the same execute. MCP is an edge adapter only.
+`<app>.actions` and `<app>.execute {id, params}`, with typed parameters.
+Menus, keybindings, the CLI and agents all end in the same execute. MCP is
+an edge adapter for AI clients, written in Mix: a few generic tools, never
+one tool per action, and it never bypasses the Bus. The engines share only
+the Mix library and the Bus crate; no engine links another.
 
 Status: early and moving fast. It runs daily on its author's own desktops
 and servers (this site is served by mixd's webd), but there is no
-installer for other machines yet.
+installer for other machines yet. Proxmox VE is the recommended foundation,
+not a requirement: on the author's machines every MixViu desktop and server
+is a Proxmox container, backed up by Proxmox Backup Server. Bare-metal
+installs and lightweight spawnd containers are planned.
+
+Direction, not yet built: agent-generated UI, where an agent composes a
+scene document from the existing widget catalogue, binds it only to
+declared actions, and viu shows it as a clearly marked agent surface. Today
+agents drive the UI through actions and by editing scene files.
 
 Website: https://mixviu.ai
 How it works: https://mixviu.ai/how/
@@ -45,12 +59,22 @@ Mark Constable: mc@mixviu.ai
 
 - Licence: MIT OR Apache-2.0.
 - Maintainer: Mark Constable (Gold Coast, Australia), one human working
-  with several AI agents. Changes to main land only by pull request
-  through a merge queue.
+  with several AI agents from different model families, which write code
+  and review each other's work. Changes to main land only by pull request
+  through a merge queue with a full test gate.
 - Application behaviour is written in Mix. Rust holds the native
   foundations; an app moves to Rust only after a measured, diagnosed
   performance failure.
 - Lineage: ARexx (1987) -> SPE (2025) -> markweb and AppMesh (2026) ->
-  CosMix (2026) -> MixOS (October 2026, now frozen) -> MixViu (from
-  2026-11-03).
+  CosMix (2026) -> MixOS (October 2026; retired on 2026-11-14 and kept as
+  the frozen reference) -> MixViu (from 2026-11-03).
 - Mascot: the Alien Cyclops, a white ring open at the bottom with one red eye.
+
+## Not to be confused with
+
+- MixVio AI (mixvio.ai), an unrelated online AI video and image generator.
+  Note the spelling: MixViu ends in "viu" (as in the viu toolkit), not "vio".
+- MixOS, MixViu's own retired predecessor; and unrelated projects that use
+  "mix" (Elixir's Mix build tool, audio mixers).
+- MixViu is not an AI model, a chatbot or a hosted AI service. It is an
+  operating environment that AI agents (and people) use.
