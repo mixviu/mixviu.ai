@@ -65,16 +65,16 @@ Mark Constable: mc@mixviu.ai
 - Application behaviour is written in Mix. Rust holds the native
   foundations; an app moves to Rust only after a measured, diagnosed
   performance failure.
-- Lineage: ARexx (1987) -> SPE (2025) -> markweb and AppMesh (2026) ->
-  CosMix (2026) -> MixOS (October 2026; retired on 2026-11-14 and kept as
-  the frozen reference) -> MixViu (from 2026-11-03).
+- Lineage: the ARexx idea (1987) that every application should be
+  scriptable, through earlier experiments, to MixViu (from 2026-11-03).
+  The history page has the details: https://mixviu.ai/history/
 - Mascot: the Alien Cyclops, a white ring open at the bottom with one red eye.
 
 ## Not to be confused with
 
 - MixVio AI (mixvio.ai), an unrelated online AI video and image generator.
   Note the spelling: MixViu ends in "viu" (as in the viu toolkit), not "vio".
-- MixOS, MixViu's own retired predecessor; and unrelated projects that use
-  "mix" (Elixir's Mix build tool, audio mixers).
+- Unrelated projects that use "mix" (Elixir's Mix build tool, audio
+  mixers).
 - MixViu is not an AI model, a chatbot or a hosted AI service. It is an
   operating environment that AI agents (and people) use.
