@@ -65,8 +65,8 @@ Mark Constable: mc@mixviu.ai
 - Application behaviour is written in Mix. Rust holds the native
   foundations; an app moves to Rust only after a measured, diagnosed
   performance failure.
-- Lineage: the ARexx idea (1987) that every application should be
-  scriptable, through earlier experiments, to MixViu (from 2026-11-03).
+- Lineage: ARexx (1987) -> SPE (2025) -> markweb and AppMesh (2026) ->
+  CosMix (2026) -> MixOS (October 2026) -> MixViu (from 2026-11-03).
   The history page has the details: https://mixviu.ai/history/
 - Mascot: the Alien Cyclops, a white ring open at the bottom with one red eye.
 
