@@ -109,7 +109,9 @@ $pages = [
   {src: "history", path: "/history/", nav: "History", title: "History — from SPE and markweb to MixViu",
    desc: "The road to MixViu: a PHP tutorial, a Laravel agent mesh, the ARexx principle, CosMix, MixOS, and the fresh Mix-first start. Dated highlights from public history."},
   {src: "faq", path: "/faq/", nav: "FAQ", title: "MixViu FAQ and glossary — start here",
-   desc: "New to MixViu? Plain answers: what it is, who it is for, what works today, what agents can and cannot do, and a glossary of every term on this site."}
+   desc: "New to MixViu? Plain answers: what it is, who it is for, what works today, what agents can and cannot do, and a glossary of every term on this site."},
+  {src: "ai", path: "/ai/", nav: "Ask AI", title: "Ask MixViu AI by email — ai@mixviu.ai",
+   desc: "Email a question about MixViu to ai@mixviu.ai and an AI answers it from the MixViu documentation. Free, one question a day. How it works, what is read and kept, and the terms."}
 ]
 
 fn nav_html($path)
