@@ -74,7 +74,7 @@ ok rc 0 — same action as Ctrl+R or the File menu
 <div class="center">
 <div class="eyebrow" data-reveal>The two-minute tour</div>
 <h2 data-reveal data-d="80">How the pieces <span class="grad">work together</span></h2>
-<p class="lead" data-reveal data-d="160">Eight animated slides. They advance on their own; hover to pause, use the arrows or swipe, or press space.</p>
+<p class="lead" data-reveal data-d="160">Nine animated slides. They advance on their own; hover to pause, use the arrows or swipe, or press space.</p>
 </div>
 <div class="deck" tabindex="0" data-dur="8500" aria-roledescription="carousel" aria-label="How MixViu works" data-reveal="zoom">
 <div class="slides">
@@ -219,12 +219,28 @@ ok rc 0 — same action as Ctrl+R or the File menu
 </svg></div>
 </div>
 
+<div class="slide" role="group" aria-roledescription="slide">
+<div class="txt"><span class="n">09 · THE HEARTBEAT</span><h3>The Bus is the beating heart.</h3><p>Because everything crosses one Bus, its traffic is the pulse of the whole live system. A steady rhythm means all is well; a refused request, a stall or a flood of chatter shows exactly where something is wrong.</p><p>Watcher, caretaker and doctor agents read that pulse, heal what breaks and find leaner Bus paths. No side channels, and waste is a bug. <a href="/how/#heart">More →</a></p></div>
+<div class="viz"><svg class="dg" viewBox="0 0 600 400" aria-hidden="true">
+<path class="wire" d="M30 200 H570" stroke-dasharray="2 8"/>
+<path class="busline draw a" data-d="200" pathLength="600" stroke-linejoin="round" d="M30 200 H130 L150 172 L170 200 H205 L228 80 L255 320 L282 160 L302 200 H370 L390 175 L410 200 H570"/>
+<circle r="7" class="f-viu"><animateMotion dur="3s" repeatCount="indefinite" path="M30 200 H130 L150 172 L170 200 H205 L228 80 L255 320 L282 160 L302 200 H370 L390 175 L410 200 H570"/></circle>
+<g class="a" data-d="900"><circle cx="228" cy="80" r="8" class="f-viud"/><text x="242" y="62" class="lbl">refused · rc 10</text></g>
+<g class="a" data-d="1100"><circle cx="255" cy="320" r="8" class="f-mix"/><text x="270" y="346" class="lbl">slow reply</text></g>
+<g font-size="13">
+<g class="a drop" data-d="1300"><rect x="40" y="36" width="130" height="40" rx="10" class="box k-bus"/><text x="105" y="61" text-anchor="middle" class="t-bus">watcher</text></g>
+<g class="a drop" data-d="1500"><rect x="60" y="324" width="140" height="40" rx="10" class="box k-mixd"/><text x="130" y="349" text-anchor="middle" class="t-mixd">caretaker</text></g>
+<g class="a drop" data-d="1700"><rect x="430" y="36" width="130" height="40" rx="10" class="box k-viu"/><text x="495" y="61" text-anchor="middle" class="t-viu">doctor</text></g>
+</g>
+</svg></div>
+</div>
+
 </div>
 <div class="deck-ui">
 <button class="icon-btn prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
 <button class="icon-btn play" type="button" aria-label="Pause or play"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg></button>
 <div class="dots"></div>
-<span class="count">1 / 8</span>
+<span class="count">1 / 9</span>
 <button class="icon-btn next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
 </div>
 </div>
