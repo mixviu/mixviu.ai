@@ -5,7 +5,7 @@
 <h1>One Bus. Four engines.<br><span class="grad">Two commands per app.</span></h1>
 <p class="lead">This page takes MixViu apart, one piece at a time. Each chapter animates as you reach it. If you only remember one idea: everything is a Bus citizen, and every app's abilities are data.</p>
 <div class="eras">
-<a class="era-chip" href="#bus">01 the Bus</a><a class="era-chip" href="#mix">02 mix</a><a class="era-chip" href="#mixd">03 mixd</a><a class="era-chip" href="#viud">04 viud</a><a class="era-chip" href="#viu">05 viu</a><a class="era-chip" href="#actions">06 actions</a><a class="era-chip" href="#bounds">07 boundaries</a><a class="era-chip" href="#next">08 what's next</a>
+<a class="era-chip" href="#bus">01 the Bus</a><a class="era-chip" href="#heart">02 the heartbeat</a><a class="era-chip" href="#mix">03 mix</a><a class="era-chip" href="#mixd">04 mixd</a><a class="era-chip" href="#viud">05 viud</a><a class="era-chip" href="#viu">06 viu</a><a class="era-chip" href="#actions">07 actions</a><a class="era-chip" href="#bounds">08 boundaries</a><a class="era-chip" href="#next">09 what's next</a>
 </div>
 </div>
 </section>
@@ -50,10 +50,50 @@
 </div>
 </section>
 
-<section class="chapter" id="mix">
+<section class="chapter" id="heart">
 <div class="wrap split rev">
 <div>
 <span class="num" data-reveal>02</span>
+<div class="eyebrow c-bus" data-reveal>The Bus, alive</div>
+<h2 data-reveal data-d="80">The beating heart of a live system.</h2>
+<p class="lead" data-reveal data-d="140">Every click, shortcut, script and agent request in MixViu crosses the same Bus. So the Bus is more than plumbing: watch its traffic and you are watching the whole system breathe. A steady rhythm means all is well. A skipped beat, a stall or a racing pulse tells you exactly where something has gone wrong.</p>
+<p data-reveal data-d="180">That makes monitored Bus activity a core MixViu feature, not an add-on. A MixViu system is meant to listen to its own heartbeat, work out what is failing, wasted or slow, repair it, and then tune itself so the same job takes fewer, cheaper messages next time.</p>
+<ul class="ticks" data-reveal data-d="220">
+<li><b>Nothing hides from the Bus.</b> No side channels and no private back doors: if work happens, it shows up as Bus traffic that can be seen, counted and questioned.</li>
+<li><b>Traffic is evidence.</b> Who asked, what they asked for, when, and how it ended (the reply's <code>rc</code>) is all there to read, by people and agents alike.</li>
+<li><b>Waste is a bug.</b> Needless, repeated or chatty Bus traffic is treated as a defect to fix, never as the cost of doing business.</li>
+</ul>
+</div>
+<div class="stage" data-reveal="left">
+<svg class="dg" viewBox="0 0 560 420" aria-hidden="true">
+<path class="wire" d="M20 210 H540" stroke-dasharray="2 8"/>
+<path class="wire draw a k-bus" data-d="200" stroke-width="3" fill="none" d="M20 210 H120 L140 180 L160 210 H190 L210 90 L235 330 L260 170 L280 210 H340 L360 185 L380 210 H540"/>
+<g class="a drop" data-d="900"><circle cx="210" cy="90" r="8" class="f-viud"/><text x="222" y="70" class="lbl">refused · rc 10</text></g>
+<g class="a drop" data-d="1100"><circle cx="235" cy="330" r="8" class="f-mix"/><text x="250" y="360" class="lbl">slow reply</text></g>
+<g font-size="14">
+<g class="a drop" data-d="1300"><rect x="40" y="40" width="130" height="36" rx="10" class="box k-bus"/><text x="105" y="63" text-anchor="middle" class="t-bus">watcher</text></g>
+<g class="a drop" data-d="1450"><rect x="215" y="370" width="130" height="36" rx="10" class="box k-mixd"/><text x="280" y="393" text-anchor="middle" class="t-mixd">caretaker</text></g>
+<g class="a drop" data-d="1600"><rect x="390" y="40" width="130" height="36" rx="10" class="box k-viu"/><text x="455" y="63" text-anchor="middle" class="t-viu">doctor</text></g>
+</g>
+<circle r="6" class="f-viu"><animateMotion dur="3s" repeatCount="indefinite" path="M20 210 H120 L140 180 L160 210 H190 L210 90 L235 330 L260 170 L280 210 H340 L360 185 L380 210 H540"/></circle>
+</svg>
+</div>
+</div>
+<div class="wrap grid g3">
+<article class="card hover engine e-bus" data-reveal data-d="0"><span class="spot"></span><h3>watcher</h3><span class="role">Listens to the heartbeat</span><p>Follows Bus traffic all the time and notices what a person would miss at 3 am: a refused request, a service that has stopped answering, a reply that is suddenly ten times slower, the same message sent a thousand times a minute.</p></article>
+<article class="card hover engine e-mixd" data-reveal data-d="100"><span class="spot"></span><h3>caretaker</h3><span class="role">Heals what is broken</span><p>Takes the watcher's alarm and does the routine repair: restarts a stuck service, retries the failed step, puts a setting back. It works through the same Bus commands and the same permissions as everyone else, so every fix is itself visible on the Bus.</p></article>
+<article class="card hover engine e-viu" data-reveal data-d="200"><span class="spot"></span><h3>doctor</h3><span class="role">Makes it better</span><p>Looks past the symptom to the cause, and past the cause to the cure: a shorter path, one batched message instead of fifty, a subscription instead of polling. A healthy system is good; one that gets leaner every week is the goal.</p></article>
+</div>
+<div class="wrap">
+<p class="center" data-reveal>Where it is today: the node daemon already keeps a Bus history (metadata only, 30 days), and every service is getting a <code>&lt;svc&gt;.history</code> verb. The first pass at the heartbeat is being done by hand, auditing real Bus traffic for waste and gaps. The watcher, caretaker and doctor agents are the direction that work points to.</p>
+<blockquote class="quote" data-reveal="zoom">“Humans are incidental artifacts.”<cite>Mark Constable · author of MixViu</cite></blockquote>
+</div>
+</section>
+
+<section class="chapter" id="mix">
+<div class="wrap split rev">
+<div>
+<span class="num" data-reveal>03</span>
 <div class="eyebrow c-mix" data-reveal>mix · the shell</div>
 <h2 data-reveal data-d="80">A shell that hands you data, not text.</h2>
 <p class="lead" data-reveal data-d="140">mix is the login shell, the REPL, the script runner and the manual. It is also the language every MixViu app's behaviour is written in.</p>
@@ -74,7 +114,7 @@
 <section class="chapter" id="mixd">
 <div class="wrap split">
 <div>
-<span class="num" data-reveal>03</span>
+<span class="num" data-reveal>04</span>
 <div class="eyebrow c-mixd" data-reveal>mixd · the headless host</div>
 <h2 data-reveal data-d="80">One binary on every server.</h2>
 <p class="lead" data-reveal data-d="140">mixd is a multi-call binary: the Mix engine's service profile plus every headless personality. The name it is started under picks the job, so <code>maild</code> and <code>webd</code> can simply be links to <code>mixd</code>.</p>
@@ -103,7 +143,7 @@
 <section class="chapter" id="viud">
 <div class="wrap split rev">
 <div>
-<span class="num" data-reveal>04</span>
+<span class="num" data-reveal>05</span>
 <div class="eyebrow c-viud" data-reveal>viud · the compositor</div>
 <h2 data-reveal data-d="80">It owns the glass, and nothing more.</h2>
 <p class="lead" data-reveal data-d="140">viud is a Wayland compositor: scanout, rendering, input, screen capture, and the final say over windows and outputs, including the hot corners and edges. It contains no widget toolkit.</p>
@@ -131,7 +171,7 @@
 <div class="wrap">
 <div class="split">
 <div>
-<span class="num" data-reveal>05</span>
+<span class="num" data-reveal>06</span>
 <div class="eyebrow c-viu" data-reveal>viu · the toolkit</div>
 <h2 data-reveal data-d="80">Scenes describe. Mix decides.</h2>
 <p class="lead" data-reveal data-d="140">A viu app is a scene document and a Mix behaviour. The scene names widgets and binds their properties to a model. The behaviour updates the model when something happens; viu redraws only what changed.</p>
@@ -157,7 +197,7 @@
 <section class="chapter" id="actions">
 <div class="wrap split rev">
 <div>
-<span class="num" data-reveal>06</span>
+<span class="num" data-reveal>07</span>
 <div class="eyebrow" data-reveal>actions · execute</div>
 <h2 data-reveal data-d="80">Abilities are data.</h2>
 <p class="lead" data-reveal data-d="140">Every application exposes what it can do behind two commands. <code>&lt;app&gt;.actions</code> returns the list: id, label, menu, shortcut, whether it is enabled and, if not, why. <code>&lt;app&gt;.execute {id, params}</code> runs one.</p>
@@ -182,7 +222,7 @@
 <section class="chapter" id="bounds">
 <div class="wrap split">
 <div>
-<span class="num" data-reveal>07</span>
+<span class="num" data-reveal>08</span>
 <div class="eyebrow" data-reveal>Boundaries</div>
 <h2 data-reveal data-d="80">Engines never link each other.</h2>
 <p class="lead" data-reveal data-d="140">The four engines share exactly two things: the Mix library and the Bus crate. Every other boundary is the Bus. That keeps each one small enough to reason about, and replaceable.</p>
@@ -212,7 +252,7 @@
 <section class="chapter" id="next">
 <div class="wrap">
 <div class="center">
-<span class="num" data-reveal>08</span>
+<span class="num" data-reveal>09</span>
 <div class="eyebrow" data-reveal>Direction, not yet built</div>
 <h2 data-reveal data-d="80">Where it is heading</h2>
 <p class="lead" data-reveal data-d="140">Two ideas shape the next stretch. Both are decisions with plans behind them, not finished features.</p>

@@ -31,6 +31,14 @@ an edge adapter for AI clients, written in Mix: a few generic tools, never
 one tool per action, and it never bypasses the Bus. The engines share only
 the Mix library and the Bus crate; no engine links another.
 
+The Bus is the beating heart, a core feature: because every click, script
+and agent request crosses it, monitored Bus activity shows how the whole
+live system is behaving. Watcher, caretaker and doctor agents (the
+direction; today the node daemon's Bus history and a manual traffic audit)
+read it, heal a broken system and improve it with more efficient Bus paths.
+Everything stays observable on the Bus (no side channels), and needless or
+chatty Bus traffic is a defect. Details: https://mixviu.ai/how/#heart
+
 Status: early and moving fast. It runs daily on its author's own desktops
 and servers (this site is served by mixd's webd), but there is no
 installer for other machines yet. Proxmox VE is the recommended foundation,
