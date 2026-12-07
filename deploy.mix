@@ -28,7 +28,7 @@ $r = run_argv_must($argv)
 print("rsync: " .. len(lines($r)) .. " items changed")
 
 -- Smoke test: every page must answer 200 from the live site.
-for $p in ["/", "/how/", "/mix/", "/history/", "/faq/", "/ai/", "/privacy/", "/md/site.css", "/ai.txt", "/mix/README.md", "/mix/gotchas.md", "/mix/syntax.md"]
+for $p in ["/", "/how/", "/mix/", "/history/", "/faq/", "/ai/", "/privacy/", "/md/site.css", "/ai.txt", "/mix/README.md", "/mix/gotchas.md", "/mix/syntax.md", "/release-key/"]
   $c = run_argv(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", $conf.url .. $p], {timeout: 20})
   print(trim($c.stdout) .. " " .. $conf.url .. $p)
   if trim($c.stdout) != "200" then raise("SMOKE_FAILED", $p .. " answered " .. trim($c.stdout)) end

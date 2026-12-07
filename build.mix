@@ -132,7 +132,12 @@ $pages = [
   -- Not in the top nav (no `nav`): linked from the footer. Google's OAuth
   -- branding for the "MixViu publisher" YouTube app points here (2026-12-05).
   {src: "privacy", path: "/privacy/", title: "Privacy — what MixViu keeps, and what it doesn't",
-   desc: "MixViu's privacy notice: no cookies, analytics or third-party code on mixviu.ai, and how the MixViu publisher app uses the YouTube APIs for MixViu's own channel only."}
+   desc: "MixViu's privacy notice: no cookies, analytics or third-party code on mixviu.ai, and how the MixViu publisher app uses the YouTube APIs for MixViu's own channel only."},
+  -- The release key's fingerprint, published outside GitHub so a newcomer can
+  -- check the allowed_signers file they fetch from a release
+  -- (mixviu/mixviu docs/install.md; hub decision 2026-12-07-release-signing).
+  {src: "release-key", path: "/release-key/", title: "Release signing key — verify MixViu downloads",
+   desc: "The fingerprint of the key that signs MixViu releases, and the exact commands to verify a download before running it."}
 ]
 
 fn nav_html($path)

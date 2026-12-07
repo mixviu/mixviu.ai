@@ -1,0 +1,35 @@
+<section class="phead">
+<canvas class="mesh" data-density=".5" aria-hidden="true"></canvas>
+<div class="narrow">
+<div class="eyebrow">Release signing key</div>
+<h1>Check the key <span class="grad">before you run anything.</span></h1>
+<p class="lead">Every MixViu release ships a <code>SHA256SUMS</code> file signed with one OpenSSH Ed25519 key. This page is served from our own web server, not GitHub, so you can check the key you download from a release against it.</p>
+</div>
+</section>
+
+<section class="sec">
+<div class="narrow">
+<div class="card" data-reveal><h3>Fingerprint</h3>
+<pre><code>SHA256:tUxpB9HCtW8K7kQTEfhS1iutkxk5u8X3drw8igQd5gs release@mixviu (ED25519)</code></pre>
+<p>The matching line in a release's <code>allowed_signers</code> file is:</p>
+<pre><code>release@mixviu namespaces="mixviu-release" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILJOImGZXMSmf40d24h0m6P1V8bKxT57ma/O9EqUVFRs</code></pre>
+</div>
+
+<div class="card" data-reveal data-d="80"><h3>Check it once, then keep it</h3>
+<p>Fetch <code>allowed_signers</code> and <code>revoked_signers</code> from a release, copy the key type and key from the line above into <code>release-key.pub</code>, and compare:</p>
+<pre><code>ssh-keygen -lf release-key.pub</code></pre>
+<p>If the fingerprint differs from the one on this page, stop. If it matches, keep those two files and use them for every later install; don't fetch fresh copies each time.</p>
+</div>
+
+<div class="card" data-reveal data-d="160"><h3>Verify a download</h3>
+<pre><code>ssh-keygen -Y verify -f allowed_signers -r revoked_signers \
+  -I release@mixviu -n mixviu-release -s SHA256SUMS.sig &lt; SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS</code></pre>
+<p>You need <code>openssh</code> (<code>pacman -S openssh</code> on Arch). The full steps are in <a href="{{gh}}/blob/main/docs/install.md">docs/install.md</a>.</p>
+</div>
+
+<div class="card" data-reveal data-d="240"><h3>What a signature does and doesn't prove</h3>
+<p>A good signature means the file is exactly what the MixViu release process published. It does not prove the build was clean or reproducible: releases are built on our own build machines, and reproducible builds are later work. If the key ever changes, the new key appears here and in the release notes, and the old key keeps verifying the releases it signed.</p>
+</div>
+</div>
+</section>
