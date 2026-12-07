@@ -42,6 +42,23 @@ fn git($a)
   return trim(run_argv_must(concat(["git", "-C", $repo], $a)))
 end
 $files = split(git(["ls-tree", "-r", "--name-only", "origin/main"]), "\n")
+
+-- ---------------------------------------------------------------- Mix manual
+-- `mix man` fetches {base}/{topic}.md (and README.md) from https://mixviu.ai/mix
+-- once mixviu/mixviu #530 moves it off mixos.dev (Mark, 2026-12-07). Publish
+-- every docs/mix/**/*.md from origin/main verbatim. The docs' own HTML pages
+-- need /_web assets and an inline script that this site's CSP refuses, so only
+-- the Markdown ships; /mix/ itself stays this site's Mix page.
+$man_n = 0
+for $f in $files
+  if starts_with($f, "docs/mix/") and ends_with($f, ".md") then
+    $out = $dist .. "/" .. strip_prefix($f, "docs/")
+    mkdir(dirname($out))
+    write_file($out, run_argv_must(["git", "-C", $repo, "show", "origin/main:" .. $f]))
+    $man_n = $man_n + 1
+  end
+end
+if $man_n < 20 then raise("NO_MANUAL", "only " .. $man_n .. " docs/mix/*.md on origin/main") end
 fn count_where($pred)
   return len(filter($files, $pred))
 end
@@ -251,4 +268,4 @@ for $f in glob($dist .. "/**/*")
   end
 end
 
-print("built " .. len($pages) .. " pages into dist/ (" .. $n.commits .. " commits, " .. $n.mix_files .. " Mix files, " .. $mix_version .. "); " .. $zipped .. " precompressed siblings")
+print("built " .. len($pages) .. " pages into dist/ (" .. $n.commits .. " commits, " .. $n.mix_files .. " Mix files, " .. $mix_version .. "); " .. $zipped .. " precompressed siblings; " .. $man_n .. " manual pages under /mix/")
