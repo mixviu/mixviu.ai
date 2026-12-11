@@ -136,6 +136,13 @@ section{position:relative}
 @keyframes pulse{50%{opacity:.35}}
 @media (max-width:980px){.hero .wrap{grid-template-columns:1fr}.hero{min-height:auto;padding-top:56px}}
 
+/* Solstice banner: one slim strip above the home hero */
+.solstice{position:relative;z-index:3;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--panel) 80%,transparent)}
+.solstice .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;padding:9px 0;font:500 .82rem/1.4 var(--mono);color:var(--soft);text-align:center}
+.solstice b{font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.solstice .dot{width:7px;height:7px;border-radius:50%;background:var(--mixd);box-shadow:0 0 10px var(--mixd);animation:pulse 2s infinite}
+.solstice .sep{color:var(--muted)}
+
 /* terminal window */
 .term{background:color-mix(in srgb,var(--bg2) 92%,transparent);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;font:13.5px/1.7 var(--mono);opacity:0;animation:fadeup 1s .6s var(--ease) forwards;backdrop-filter:blur(8px)}
 .term .bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--panel) 80%,transparent)}
