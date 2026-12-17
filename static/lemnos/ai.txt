@@ -22,6 +22,7 @@ a new spike. Each spike's own ai.txt has the exact steps for that spike.
 - [001: a skinned character, a camera move and a caption at 4K](./spikes/001-effectcraft-fox/ai.txt)
 - [002: the forge wakes (the mascot in 3D, fire, embers, fog, depth of field)](./spikes/002-forge-wakes/ai.txt)
 - [003: the first strike (synthesised sound in the WebM, sound driving the picture)](./spikes/003-first-strike/ai.txt)
+- [004: a changelog title card from data (a PR in, a finished card out; frames encoded by MixViu's own av)](./spikes/004-changelog-card/ai.txt)
 
 Pages: https://mixviu.ai/lemnos/ (feed, newest first) and
 https://mixviu.ai/lemnos/spikes/<id>/ (one page per spike; its files are
@@ -143,6 +144,10 @@ Tried and working in EffectCraft 0.26.0 headless:
   {item: "name.wav"}`. Audio effects (Reverb, Parametric EQ, Compressor and
   others) apply to the audio layer. `keys.audioToKeyframes` makes an "Audio
   Amplitude" layer whose "Both Channels" slider expressions can read.
+- Essential Graphics templates (.ectemplate): expose a layer property with
+  `essential.addProperty`, export with `essential.exportTemplate`, then
+  `effectcraft-cli render --template T --values V.json` fills the controls
+  by name (spike 004). Footage such as a WAV is embedded in the template.
 - Lights (Ambient, Point, Spot, Parallel) with shadows and falloff, a
   two-node camera with depth of field, text layers, solids, nulls and
   adjustment layers.
@@ -156,6 +161,12 @@ shows it.
 
 ## Pitfalls (each one cost a render)
 
+- Encode with MixViu's own `av` when the shot has sound and is 256 frames
+  or fewer: render PNG frames (`--format png`), then `av render` (see spike
+  004, `av_timeline.mix`). Measured: faster (EffectCraft has no encoder speed
+  setting; av runs rav1e at speed 10), smaller and closer to the frames. Until
+  av gets a frame-sequence input, longer or silent shots use EffectCraft's
+  encoder as below.
 - The render queue ignores the WebM codec and writes VP9. Render through
   `effectcraft-cli --project spike.ecproj --gpu render --comp Shot --out
   video.webm --format webm --webm-codec av1 --bitrate 10000` (add `--audio
