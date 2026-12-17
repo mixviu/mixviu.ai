@@ -1,0 +1,122 @@
+#!/opt/mix/bin/mix
+-- version: 1.0.0
+-- Lemnos spike pages: one static page per spike, in its own folder.
+--   mix lemnos.mix DIST          (build.mix runs it after copying static/)
+-- Reads static/lemnos/feed.json (newest entry first) and writes
+-- DIST/lemnos/spikes/<id>/index.html for every entry of kind "spike".
+-- A spike folder holds index.html (generated here), poster.jpg (in git, under
+-- static/lemnos/spikes/<id>/) and its video (AV1/Opus WebM, too big for git:
+-- media/lemnos/spikes/<id>/, uploaded by deploy.mix). No "#" routing: every
+-- spike has a real URL, /lemnos/spikes/<id>/.
+$root = dirname(realpath(script_path()))
+$a = args()
+if len($a) < 1 then raise("USAGE", "mix lemnos.mix DIST") end
+$dist = $a[0]
+$feed = json_parse(read_file($root .. "/static/lemnos/feed.json"))
+
+-- spikes oldest first, numbered from 1
+$spikes = []
+for $e in $feed.entries
+  if $e.kind == "spike" then push($spikes, $e) end
+end
+$spikes = reverse($spikes)
+
+fn esc($s)
+  return html_escape(to_string($s ?? ""))
+end
+
+fn pad3($n)
+  return fmt("%03d", $n)
+end
+
+fn rows($pairs)
+  $h = ""
+  for $p in ($pairs ?? [])
+    $h = $h .. "<tr><th>" .. esc($p[0]) .. "</th><td>" .. esc($p[1]) .. "</td></tr>"
+  end
+  return "<table>" .. $h .. "</table>"
+end
+
+fn items($list)
+  $h = ""
+  for $x in ($list ?? [])
+    $h = $h .. "<li>" .. esc($x) .. "</li>"
+  end
+  return "<ul>" .. $h .. "</ul>"
+end
+
+fn logrows($log)
+  $h = ""
+  for $r in ($log ?? [])
+    $h = $h .. "<li><span class=\"tag t-" .. esc($r[0]) .. "\">" .. esc($r[0]) .. "</span><span>" .. esc($r[1]) .. "</span></li>"
+  end
+  return "<ul class=\"log\">" .. $h .. "</ul>"
+end
+
+$n = len($spikes)
+$i = 0
+for $s in $spikes
+  $i = $i + 1
+  if not has_key($s, "video") then raise("FEED", $s.id .. ": a spike needs a video (AV1/Opus WebM)") end
+  $prev = $i > 1 ? "<a class=\"btn\" id=\"prev\" rel=\"prev\" href=\"../" .. esc($spikes[$i - 2].id) .. "/\">← Previous</a>" : "<span class=\"btn off\">← Previous</span>"
+  $next = $i < $n ? "<a class=\"btn\" id=\"next\" rel=\"next\" href=\"../" .. esc($spikes[$i].id) .. "/\">Next →</a>" : "<span class=\"btn off\">Next →</span>"
+  $credits = len($s.credits ?? []) > 0 ? "<section class=\"panel\"><h2>Credits</h2>" .. items($s.credits) .. "</section>" : ""
+  $title = "Lemnos spike " .. pad3($i) .. ": " .. $s.title
+  $html = "<!DOCTYPE html>
+<html lang=\"en-AU\">
+<head>
+<meta charset=\"utf-8\">
+<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
+<title>" .. esc($title) .. "</title>
+<meta name=\"description\" content=\"" .. esc($s.question) .. "\">
+<link rel=\"icon\" href=\"/favicon.svg\">
+<link rel=\"stylesheet\" href=\"../../spikes.css\">
+</head>
+<body class=\"viewer\">
+
+<header class=\"vbar wrap\">
+  <a href=\"../../\" class=\"back\">← Lemnos feed</a>
+  <span class=\"sp\"></span>
+  " .. $prev .. "
+  <span class=\"count\">" .. $i .. " / " .. $n .. "</span>
+  " .. $next .. "
+</header>
+
+<main class=\"wrap\">
+  <div class=\"vhead\">
+    <h1>" .. esc($s.title) .. "</h1>
+    <span class=\"verdict " .. esc($s.verdict ?? "mixed") .. "\">" .. esc($s.verdict ?? "open") .. "</span>
+    <span class=\"muted small\">" .. esc($s.date) .. " · " .. esc($s.engine) .. "</span>
+  </div>
+  <div class=\"player\">
+    <video controls preload=\"metadata\" playsinline poster=\"" .. esc($s.poster) .. "\">
+      <source src=\"" .. esc($s.video) .. "\" type=\"video/webm\">
+      <p>Your browser can't play AV1 WebM. <a href=\"" .. esc($s.video) .. "\">Download the video</a>.</p>
+    </video>
+  </div>
+  <div class=\"cols\">
+    <div>
+      <section class=\"panel\"><h2>The question</h2><p>" .. esc($s.question) .. "</p><p class=\"muted\">" .. esc($s.summary) .. "</p></section>
+      <section class=\"panel\"><h2>Changelog</h2>" .. logrows($s.log) .. "</section>
+      <section class=\"panel\"><h2>Notes</h2>" .. items($s.notes) .. "</section>
+      " .. $credits .. "
+    </div>
+    <div>
+      <section class=\"panel\"><h2>The file</h2>" .. rows($s.specs) .. "</section>
+      <section class=\"panel\"><h2>What it cost</h2>" .. rows($s.measures) .. "</section>
+      <a class=\"btn dl\" href=\"" .. esc($s.video) .. "\" download>Download the video</a>
+    </div>
+  </div>
+</main>
+
+<footer class=\"wrap muted small\"><a href=\"../../report/\">The Lemnos report</a> · ← and → step through the spikes.</footer>
+
+<script src=\"../../spikes.js\"></script>
+</body>
+</html>
+"
+  $dir = $dist .. "/lemnos/spikes/" .. $s.id
+  mkdir($dir)
+  write_file($dir .. "/index.html", $html)
+end
+print("lemnos: " .. $n .. " spike page(s)")
