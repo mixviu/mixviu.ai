@@ -434,6 +434,10 @@ for $i = 0 to len($docs) - 1
     end
     if $new == "" then
       push($doc_warn, $src .. ": link to nothing on origin/main: " .. $href)
+      -- An anchor without href is plain text: a dead link never ships.
+      if $attr == "href" then
+        $body = replace($body, $key, "data-dead-link")
+      end
     else
       $body = replace($body, $key, $attr .. "=\"" .. $new .. "\"")
     end
