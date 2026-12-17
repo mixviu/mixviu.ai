@@ -1,5 +1,5 @@
 #!/opt/mix/bin/mix
--- version: 1.1.0
+-- version: 1.1.1
 -- Lemnos spike pages: one static page per spike, in its own folder.
 --   mix lemnos.mix DIST          (build.mix runs it after copying static/)
 -- Reads static/lemnos/feed.json (newest entry first) and writes
@@ -65,8 +65,8 @@ fn steps($list)
 end
 
 fn human($n)
-  if $n >= 1048576 then return fmt("%.1f MB", $n / 1048576) end
-  if $n >= 1024 then return fmt("%.0f KB", $n / 1024) end
+  if $n >= 1000000 then return fmt("%.1f MB", $n / 1000000) end
+  if $n >= 1000 then return fmt("%.0f kB", $n / 1000) end
   return $n .. " bytes"
 end
 
@@ -99,7 +99,15 @@ for $s in $spikes
     if not is_file($src .. "/" .. $f[0]) then raise("FEED", $s.id .. ": listed file missing: " .. $f[0]) end
     $rows = $rows .. filerow($f[0], $src .. "/" .. $f[0], $f[1])
   end
-  $rows = $rows .. filerow($s.video, $root .. "/media/lemnos/spikes/" .. $s.id .. "/" .. $s.video, "The rendered video (AV1 WebM).")
+  -- The video is gitignored (media/), and the server's push hook builds from
+  -- git, so fall back to the size the feed records under "File".
+  $vrow = filerow($s.video, $root .. "/media/lemnos/spikes/" .. $s.id .. "/" .. $s.video, "The rendered video (AV1 WebM).")
+  if contains($vrow, "<td class=\"sz\"></td>") then
+    for $p in ($s.specs ?? [])
+      if $p[0] == "File" then $vrow = replace($vrow, "<td class=\"sz\"></td>", "<td class=\"sz\">" .. esc($p[1]) .. "</td>") end
+    end
+  end
+  $rows = $rows .. $vrow
   $howto = len($s.howto ?? []) > 0 ? "<section class=\"panel wide\"><h2>How it was made</h2>" .. steps($s.howto) .. "</section>" : ""
   $files = "<section class=\"panel wide\" id=\"files\"><h2>Files</h2><p class=\"muted\">Everything used to make this spike. Download these and follow ai.txt to make it again.</p><table class=\"files\">" .. $rows .. "</table></section>"
   $prev = $i > 1 ? "<a class=\"btn\" id=\"prev\" rel=\"prev\" href=\"../" .. esc($spikes[$i - 2].id) .. "/\">← Previous</a>" : "<span class=\"btn off\">← Previous</span>"
