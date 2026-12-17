@@ -3,6 +3,140 @@
   "entries": [
     {
       "credits": [
+        "The MixViu changelog for 2026-12-16 (batch #763), MixViu's own pipeline.",
+        "The MixViu mascot (Alien Cyclops), MIT OR Apache-2.0, © 2026 Mark Constable.",
+        "Inter typeface by Rasmus Andersson (SIL Open Font License), bundled with EffectCraft."
+      ],
+      "date": "2026-12-17",
+      "engine": "EffectCraft 0.26.0 (cards) + MixViu av (episode)",
+      "files": [
+        [
+          "splice.mix",
+          "The whole spike: finds the topic slides in an episode's av timeline, renders a card for each from the deck's text, and swaps them in as frames segments."
+        ],
+        [
+          "timeline-excerpt.json",
+          "The av render timeline of the published excerpt, as the splice left it (its sources are not published)."
+        ],
+        [
+          "values-topic-dopus.json",
+          "The values for the dopus topic card."
+        ],
+        [
+          "values-topic-desk.json",
+          "The values for the desk topic card."
+        ],
+        [
+          "values-topic-av.json",
+          "The values for the av topic card."
+        ],
+        [
+          "values-topic-input.json",
+          "The values for the input topic card."
+        ],
+        [
+          "values-topic-try.json",
+          "The values for the try topic card."
+        ],
+        [
+          "values-topic-mail.json",
+          "The values for the mail topic card."
+        ],
+        [
+          "values-topic-build.json",
+          "The values for the build topic card."
+        ],
+        [
+          "poster.jpg",
+          "The first topic card, in the episode."
+        ]
+      ],
+      "howto": [
+        "The changelog pipeline plans each nightly episode as one `av render` timeline: captured deck slides and demo takes as VFL slot ranges, a crossfade at every cut, narration and music, chapters. A copy of the 2026-12-16 run, re-planned on a test desk, reproduced the nightly's timeline exactly.",
+        "`chapters.json` names every scene, so `splice.mix` finds the seven `topic-*` slides and the segment each one occupies.",
+        "Each slide's texts come from the deck's widget tree: the PR numbers become the kicker, the title and summary are wrapped in Mix. Spike 004's EffectCraft template renders each card as 180 PNG frames, about 90 s each, once.",
+        "Topic slots run from 4.2 to 7.8 s. The episode already crossfades every cut, so each card is cut before its own fade-out, held on its last frame when the slot is longer, and started up to 1 s in when it is shorter.",
+        "Each topic segment becomes a `frames` segment of exactly the same length. Nothing else in the timeline changes, so the crossfades and the narration carry straight over.",
+        "`av render` encodes the result: 40.3 MB for the full episode against 36.9 MB, audio still mastered to -14 LUFS. `--to 70` cut this excerpt."
+      ],
+      "id": "005-changelog-topics",
+      "kind": "spike",
+      "log": [
+        [
+          "added",
+          "Animated topic cards spliced into a real nightly changelog episode, with nothing else in it changed."
+        ],
+        [
+          "measured",
+          "The full 474 s 4K episode with seven cards: 40.3 MB (+9 %), 3,317 of 14,218 frames encoded, -14.0 LUFS."
+        ],
+        [
+          "added",
+          "MixViu PR #787: av renders a timeline with no audio as video only, so silent shots no longer need another encoder."
+        ],
+        [
+          "next",
+          "A shorter, varied card, then the planner emitting frames segments directly in the nightly."
+        ]
+      ],
+      "measures": [
+        [
+          "Original episode (nightly render)",
+          "36.9 MB, 2,631 of 14,218 frames encoded, 431 s on 4 CPUs"
+        ],
+        [
+          "With seven animated topic cards",
+          "40.3 MB (+9 %), 3,317 frames encoded, 468 s on 8 CPUs"
+        ],
+        [
+          "Cards",
+          "seven, about 90 s of GPU rendering each, cached"
+        ],
+        [
+          "This excerpt",
+          "70 s, 7.8 MB, encoded in 91 s"
+        ]
+      ],
+      "notes": [
+        "The splice works on the finished plan, so it needs nothing from the recording side: same captures, same narration.",
+        "Seven cards with the same mascot motion is too much of one thing; a shorter card, or a different move per topic, is the design work left.",
+        "Cutting the card before its fade and letting the episode's own crossfade do the transition fitted every slot from 4.2 to 7.8 s with one rule."
+      ],
+      "poster": "poster.jpg",
+      "question": "Can spike 004's card replace the static topic slides of a real MixViu changelog episode, leaving narration, music, crossfades, chapters and loudness untouched?",
+      "specs": [
+        [
+          "Resolution",
+          "3840 × 2160"
+        ],
+        [
+          "Frame rate",
+          "30 fps"
+        ],
+        [
+          "Length",
+          "70 s excerpt of a 7 min 54 s episode"
+        ],
+        [
+          "Video",
+          "AV1 (rav1e speed 10, qp 100) in WebM, by MixViu av"
+        ],
+        [
+          "Audio",
+          "Opus, the episode's narration and music, -14 LUFS"
+        ],
+        [
+          "File",
+          "7.8 MB"
+        ]
+      ],
+      "summary": "A Mix script reads a nightly episode's av timeline and deck, renders a 4K card for each of its seven topics from the slides' own text, and swaps them in as frames segments. The full 7 min 54 s episode renders as before, 9 % larger. This is its first 70 s.",
+      "title": "Spike 005: animated topic cards in a real changelog episode",
+      "verdict": "pass",
+      "video": "video.webm"
+    },
+    {
+      "credits": [
         "The MixViu mascot (Alien Cyclops), MIT OR Apache-2.0, © 2026 Mark Constable.",
         "Inter typeface by Rasmus Andersson (SIL Open Font License), bundled with EffectCraft."
       ],
