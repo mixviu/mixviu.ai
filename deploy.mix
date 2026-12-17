@@ -1,5 +1,5 @@
 #!/opt/mix/bin/mix
--- version: 1.0.0
+-- version: 1.1.0
 -- Build and publish the site.
 --   mix deploy.mix
 -- Reads ./deploy.conf.mix (not in git; copy deploy.conf.example.mix). The
@@ -18,7 +18,11 @@ $conf = validate(load_data($conf_path), {
 
 print(trim(run_argv_must(["/opt/mix/bin/mix", $root .. "/build.mix"])))
 
-$argv = ["rsync", "-a", "--delete", "--checksum", "--itemize-changes", "--chown=" .. $conf.owner, "--chmod=D755,F644"]
+-- lemnos/media/ holds the Lemnos videos. They are too big for git, so they
+-- live only on the server and in a gitignored ./media/lemnos/ on whichever
+-- host uploaded them. The --delete sync must never touch them, whatever the
+-- host's deploy.conf says.
+$argv = ["rsync", "-a", "--delete", "--checksum", "--itemize-changes", "--chown=" .. $conf.owner, "--chmod=D755,F644", "--exclude=lemnos/media/"]
 for $k in $conf.keep
   push($argv, "--exclude=" .. $k)
 end
@@ -27,9 +31,29 @@ push($argv, $conf.host .. ":" .. $conf.docroot .. "/")
 $r = run_argv_must($argv)
 print("rsync: " .. len(lines($r)) .. " items changed")
 
+-- Upload any local Lemnos media, adding and updating only (no --delete).
+if is_dir($root .. "/media/lemnos") then
+  $m = run_argv_must(["rsync", "-a", "--checksum", "--itemize-changes", "--chown=" .. $conf.owner, "--chmod=D755,F644", "--mkpath", $root .. "/media/lemnos/", $conf.host .. ":" .. $conf.docroot .. "/lemnos/media/"], {timeout: 900})
+  print("media: " .. len(lines($m)) .. " items changed")
+end
+
 -- Smoke test: every page must answer 200 from the live site.
-for $p in ["/", "/how/", "/mix/", "/history/", "/faq/", "/ai/", "/privacy/", "/md/site.css", "/ai.txt", "/mix/README.md", "/mix/gotchas.md", "/mix/syntax.md", "/release-key/", "/lemnos/"]
+for $p in ["/", "/how/", "/mix/", "/history/", "/faq/", "/ai/", "/privacy/", "/md/site.css", "/ai.txt", "/mix/README.md", "/mix/gotchas.md", "/mix/syntax.md", "/release-key/", "/lemnos/", "/lemnos/report/", "/lemnos/spike/", "/lemnos/feed.json"]
   $c = run_argv(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", $conf.url .. $p], {timeout: 20})
   print(trim($c.stdout) .. " " .. $conf.url .. $p)
   if trim($c.stdout) != "200" then raise("SMOKE_FAILED", $p .. " answered " .. trim($c.stdout)) end
+end
+
+-- Every file the Lemnos feed links to must be live (videos are checked with a
+-- HEAD request, so nothing large is downloaded).
+$feed = json_parse(read_file($root .. "/static/lemnos/feed.json"))
+for $e in $feed.entries
+  for $f in ["video", "poster"]
+    if has_key($e, $f) then
+      $u = $conf.url .. "/lemnos/" .. $e[$f]
+      $c = run_argv(["curl", "-s", "-I", "-o", "/dev/null", "-w", "%{http_code}", $u], {timeout: 20})
+      print(trim($c.stdout) .. " " .. $u)
+      if trim($c.stdout) != "200" then raise("SMOKE_FAILED", $u .. " answered " .. trim($c.stdout) .. " (upload it from a host that has media/lemnos/)") end
+    end
+  end
 end
