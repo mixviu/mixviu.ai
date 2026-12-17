@@ -1,0 +1,3 @@
+# The release key pages/release-key.html shows, pinned for release_checksum.mix.
+# Keep it identical to that page's allowed_signers line: build.mix refuses a mismatch.
+release@mixviu namespaces="mixviu-release" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILJOImGZXMSmf40d24h0m6P1V8bKxT57ma/O9EqUVFRs

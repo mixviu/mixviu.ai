@@ -223,6 +223,33 @@ EOF
   return $h
 end
 
+-- ---------------------------------------------------------------- bootstrap checksums
+-- data/release-checksums.conf.mix is written by release_checksum.mix after it
+-- verifies a release's signed SHA256SUMS. data/allowed_signers must hold the
+-- key line the release-key page shows; the build refuses if they differ.
+fn checksum_block()
+  $page = read_file($root .. "/pages/release-key.html")
+  $pinned = 0
+  for $l in lines(read_file($root .. "/data/allowed_signers"))
+    if starts_with($l, "release@mixviu ") then
+      $pinned = $pinned + 1
+      if not contains($page, $l) then
+        raise("TRUST_MISMATCH", "data/allowed_signers differs from the key on pages/release-key.html")
+      end
+    end
+  end
+  if $pinned == 0 then raise("TRUST_MISMATCH", "data/allowed_signers has no release@mixviu line") end
+  $e = load_data($root .. "/data/release-checksums.conf.mix").release_checksums.entries
+  if len($e) == 0 then
+    return "<p><strong>No release with <code>mix-static</code> is listed yet.</strong> Until one is, verify your download with the signature steps above.</p>"
+  end
+  $h = "<div class=\"tbl\"><table><thead><tr><th>Release</th><th>File</th><th>SHA-256</th></tr></thead><tbody>"
+  for $i = len($e) - 1 to 0 step -1
+    $h = $h .. "<tr><td>" .. html_escape($e[$i].tag) .. "</td><td><code>" .. html_escape($e[$i].file) .. "</code></td><td><code class=\"hash\">" .. html_escape($e[$i].sha256) .. "</code></td></tr>"
+  end
+  return $h .. "</tbody></table></div>\n<pre><code>sha256sum mix-static-*-x86_64-linux</code></pre>\n<p>If the output differs from the row for your release in any character, delete the file and stop.</p>"
+end
+
 -- ---------------------------------------------------------------- pages
 $urls = []
 for $p in $pages
@@ -234,6 +261,9 @@ for $p in $pages
   $body = replace($body, "{{built}}", $built)
   $body = replace($body, "{{year}}", $year)
   $body = replace($body, "{{gh}}", $gh)
+  if contains($body, "{{bootstrap_checksums}}") then
+    $body = replace($body, "{{bootstrap_checksums}}", checksum_block())
+  end
   for $s in glob($root .. "/samples/*.mix")
     $name = strip_suffix(basename($s), ".mix")
     $tok = "{{sample:" .. $name .. "}}"

@@ -1,0 +1,71 @@
+#!/opt/mix/bin/mix
+-- version: 1.0.0
+-- release_checksum.mix TAG: record a release's static bootstrap checksums for
+-- the release-key page (https://mixviu.ai/release-key/).
+--
+-- docs/try.md's short path tells a first-time user to compare the SHA-256 of
+-- the mix-static they downloaded with the value on that page. The page is
+-- served from mixviu.ai, not GitHub, so it is a second channel: a checksum is
+-- recorded here only after this script has verified the release's SHA256SUMS
+-- signature against the key pinned in this repository (data/allowed_signers,
+-- the same line the page shows) and mixviu/mixviu's current revoked_signers.
+--
+-- Run it once per release that ships mix-static, commit
+-- data/release-checksums.conf.mix, and push (the site rebuilds on push).
+-- External programs at the edge: curl, ssh-keygen.
+$root = dirname(realpath(script_path()))
+$a = args()
+if len($a) != 1 or not re_match($a[0], "^[A-Za-z0-9._-]+$") then
+  raise("USAGE", "mix release_checksum.mix TAG   (a mixviu/mixviu release tag)")
+end
+$tag = $a[0]
+$data = $root .. "/data/release-checksums.conf.mix"
+$trust = $root .. "/data/allowed_signers"
+$base = "https://github.com/mixviu/mixviu/releases/download/" .. $tag .. "/"
+$tmp = trim(run_argv_must(["mktemp", "-d"]))
+
+fn fetch($url, $path)
+  $r = run_argv(["curl", "-q", "--proto", "=https", "--tlsv1.2", "-fsSL", "--retry", "3", "--max-filesize", "1048576", "-o", $path, $url], {timeout: 120})
+  if $r.exit_code != 0 then
+    raise("FETCH", $url .. ": curl exit " .. to_string($r.exit_code) .. " " .. trim($r.stderr ?? ""))
+  end
+end
+
+try
+  fetch($base .. "SHA256SUMS", $tmp .. "/SHA256SUMS")
+  fetch($base .. "SHA256SUMS.sig", $tmp .. "/SHA256SUMS.sig")
+  fetch("https://raw.githubusercontent.com/mixviu/mixviu/main/etc/release/revoked_signers", $tmp .. "/revoked_signers")
+  $v = run_argv(["ssh-keygen", "-Y", "verify", "-f", $trust, "-r", $tmp .. "/revoked_signers", "-I", "release@mixviu", "-n", "mixviu-release", "-s", $tmp .. "/SHA256SUMS.sig"], {stdin: read_file($tmp .. "/SHA256SUMS"), timeout: 30})
+  if $v.exit_code != 0 then
+    raise("SIGNATURE", $tag .. ": SHA256SUMS does not verify against data/allowed_signers: " .. trim(($v.stdout ?? "") .. " " .. ($v.stderr ?? "")))
+  end
+  $found = []
+  for $line in lines(read_file($tmp .. "/SHA256SUMS"))
+    $m = re_find($line, "^([0-9a-f]{64})  (mix-static-[A-Za-z0-9._-]+)$")
+    if len($m) == 1 then
+      push($found, {tag: $tag, file: $m[0]["groups"][1], sha256: $m[0]["groups"][0], verified: date_format(time(), "%Y-%m-%d")})
+    end
+  end
+  if len($found) == 0 then
+    raise("NO_BOOTSTRAP", $tag .. ": the signature verifies, but SHA256SUMS lists no mix-static asset; nothing recorded")
+  end
+  $cur = load_data($data)
+  $entries = []
+  for $e in $cur.release_checksums.entries
+    if $e.tag != $tag then
+      push($entries, $e)
+    end
+  end
+  for $f in $found
+    push($entries, $f)
+    print("recorded " .. $f.tag .. " " .. $f.file .. " " .. $f.sha256)
+  end
+  $out = json_encode({release_checksums: {entries: $entries}}, true)
+  if json_encode(data_parse($out), true) != $out then raise("ROUNDTRIP", "checksum data does not round-trip") end
+  write_file($data, $out .. "\n")
+catch $msg, $err
+  remove_dir($tmp)
+  raise($err.code, $msg)
+end
+remove_dir($tmp)
+print("now commit data/release-checksums.conf.mix and push")
