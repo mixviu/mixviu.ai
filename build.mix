@@ -195,6 +195,7 @@ fn layout($p, $body)
 <a class="brand" href="/" aria-label="MixViu home">${logo}<b>Mix<span>Viu</span></b></a>
 ${nav}
 <div class="tools">
+<a class="try-btn" href="/doc/try/">Try it</a>
 <a class="icon-btn" href="${gh}" aria-label="MixViu on GitHub">${i_gh}</a>
 <button class="icon-btn theme-btn" type="button" aria-label="Switch light or dark theme">${i_sun}${i_moon}</button>
 <button class="icon-btn menu-btn" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false">${i_menu}</button>
