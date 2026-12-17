@@ -1,0 +1,37 @@
+-- docs.conf.mix: which pages of mixviu/mixviu's docs/ are published at
+-- https://mixviu.ai/docs/, and in what order. Strict data (load_data).
+--
+-- Only user-facing pages are listed (Mark, 2026-12-17). Everything else in
+-- docs/ (port inventories, acceptance records, lab and design notes) stays in
+-- the repository unpublished; a link to one of those goes to GitHub.
+-- To publish a page, add its repository path to a section. The build fails if
+-- a listed page is missing from origin/main.
+--
+-- The Mix manual is every docs/mix/**/*.md, published without a list: it is
+-- the same text `mix man` shows.
+docs: {
+  sections: [
+    {title: "Start here", pages: [
+      "docs/try.md",
+      "docs/install.md",
+      "docs/quickstart.md",
+      "docs/services.md",
+      "docs/desk-server.md",
+      "docs/known-limits.md"
+    ]},
+    {title: "How it fits together", pages: [
+      "docs/architecture.md",
+      "docs/bus-contract.md",
+      "docs/app-control.md",
+      "docs/agent-workflow.md",
+      "docs/scene-documents.md",
+      "docs/shell.md"
+    ]},
+    {title: "Services", pages: [
+      "docs/portald/README.md",
+      "docs/inputd/README.md",
+      "docs/mix-mcp/README.md"
+    ]}
+  ],
+  manual: {title: "The Mix manual", prefix: "docs/mix/"}
+}
