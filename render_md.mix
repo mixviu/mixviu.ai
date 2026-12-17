@@ -1,0 +1,15 @@
+-- version: 1.0.0
+-- host: mixd
+-- render_md.mix DIR: render every DIR/*.md to DIR/*.html with the markdown()
+-- builtin. Run by build.mix as `mixd run render_md.mix DIR`, because markdown()
+-- is a service-profile builtin that the shell-profile `mix` does not carry.
+$a = args()
+if len($a) != 1 or not is_dir($a[0]) then
+  raise("USAGE", "mixd run render_md.mix DIR")
+end
+$n = 0
+for $f in glob($a[0] .. "/*.md")
+  write_file(strip_suffix($f, ".md") .. ".html", markdown(read_file($f)))
+  $n = $n + 1
+end
+print(to_string($n))

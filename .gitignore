@@ -1,3 +1,4 @@
 dist/
 deploy.conf.mix
 media/
+.render/

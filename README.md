@@ -11,6 +11,8 @@ animated deck), how it works, the Mix language, history, and FAQ/glossary.
 | `build.mix` | The generator: layout, nav, tokens, sitemap. Writes `dist/`. |
 | `pages/*.html` | Page bodies. Tokens: `{{sample:NAME}}`, `{{n:KEY}}`, `{{gh}}`, `{{mix_version}}`, `{{built}}`. |
 | `samples/*.mix` | Code shown on the site. `NAME.mix` is **run at build time** and its real output embedded; `NAME.show.mix` needs a Bus and is shown only (never run, so no host state can leak). |
+| `docs.conf.mix` | Which pages of `mixviu/mixviu` `docs/` are published under `/docs/`, and in what order. The Mix manual (`docs/mix/`) is always published. |
+| `render_md.mix` | Markdown to HTML, run by `build.mix` as `mixd run` (`markdown()` is a service-profile builtin). |
 | `assets/` | `site.css`, `site.js`, `theme.js`, JetBrains Mono. Published under `/md/` (webd owns `/assets/`). |
 | `static/` | Copied to the web root: `favicon.svg`, `robots.txt`, `ai.txt`. |
 | `deploy.mix` | Build, rsync `dist/` to the server, then smoke-test every page. |
