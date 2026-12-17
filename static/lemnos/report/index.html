@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lemnos: one scripted world for a game, demo videos and a film</title>
+<link rel="stylesheet" href="lemnos.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="bar">
+      <nav aria-label="Sections">
+        <a href="../">← Lemnos feed</a><a href="#idea">The idea</a><a href="#works">What works</a><a href="#gaps">The gaps</a>
+        <a href="#cast">The cast</a><a href="#path">The path</a><a href="#risks">Risks</a>
+      </nav>
+      <button class="btn" id="pause" aria-pressed="false">Pause motion</button>
+    </div>
+    <svg id="heroart" class="px" viewBox="0 0 112 44" role="img" aria-label="Pixel art: the word Lemnos beside a forge island at night, with an ember glowing at its peak"></svg>
+    <h1>One scripted world for a game, demo videos and a film</h1>
+    <p class="lede">Lemnos is a Bevy program driven entirely over the Bus. Every scene change and camera move is a Bus action, so a Mix script is the screenplay. Play it live and it is a lesson. Record it and it is a video.</p>
+    <p class="muted small">Report on the 17 December 2026 thread. Assumes a pure Rust and Mix MixViu environment: no Python, no ffmpeg, no outside editors in the pipeline.</p>
+  </div>
+</header>
+
+<main>
+<section class="wrap" id="summary">
+  <h2>The pipeline is mostly built. The content engine is mostly not.</h2>
+  <p class="lede">Capture and encoding are complete and already make the changelog videos. Mindwalker already proves a Bevy app can be a well-behaved Bus citizen. What does not exist is everything that makes it a story.</p>
+  <p>A one-shot lab test can run this month on existing code. A first demo video is a few focused weeks of new work. A film is a content problem far more than a software one.</p>
+  <div class="names">
+    <div><strong>MixViu</strong><span class="muted">The system. Four engines: mix, mixd, viud, viu.</span></div>
+    <div class="b"><strong>The Bus</strong><span class="muted">The beating heart of a live system. That phrase stays here.</span></div>
+    <div><strong>mixops</strong><span class="muted">The agent-operations package that will build all this.</span></div>
+    <div class="l"><strong>Lemnos</strong><span class="muted">The world. Its own repo and program, reached over the Bus.</span></div>
+    <div class="o"><strong>Acmon and Fulmen</strong><span class="muted">Story objects: the anvil and the thunderbolt.</span></div>
+    <div class="l"><strong>The cyclopes</strong><span class="muted">Cyclops, Brontes, Arges and Steropes become characters.</span></div>
+  </div>
+</section>
+
+<section class="wrap" id="idea">
+  <h2>One script, three uses</h2>
+  <p>Choose a use. The script and the world stay the same; only where the pictures go changes.</p>
+  <div class="modes" role="group" aria-label="Choose a use">
+    <button class="btn" data-mode="lesson" aria-pressed="true">Interactive lesson</button>
+    <button class="btn" data-mode="video" aria-pressed="false">Demo video</button>
+    <button class="btn" data-mode="film" aria-pressed="false">Film</button>
+  </div>
+  <figure class="fig wide" tabindex="0">
+    <svg id="flow" viewBox="0 0 1000 430" role="img" aria-label="Flow diagram: a Mix script sends actions over the Bus to Lemnos, which sends frames to viud. Live, the learner watches and interrupts. Recorded, viud writes a lossless take that av renders to a video file."></svg>
+    <figcaption id="flowcap"></figcaption>
+  </figure>
+  <div class="two">
+    <div class="panel"><h3>A cut is an edit to a script</h3><p class="muted">Re-rendering a fixed version is one command, the way the changelog regenerates each night.</p></div>
+    <div class="panel"><h3>The lesson and the film can't drift apart</h3><p class="muted">They are the same file. The best lesson design uses this: the learner types real Mix commands in Term and the characters respond.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="works">
+  <h2>What already works, and what is missing</h2>
+  <p>Each tile is one piece. Select a tile for the detail. Sizes are rough guesses from reading the code, not from doing the work: S is days, M is a week or two, L is a month or more of focused agent work.</p>
+  <div class="tally" id="tally" aria-live="polite"></div>
+  <div class="legend">
+    <span><i class="lamp works"></i>Works today</span>
+    <span><i class="lamp missing"></i>Missing</span>
+    <span><i class="lamp cond"></i>Only if needed</span>
+    <span><i class="lamp unknown"></i>Unknown to me</span>
+  </div>
+  <div id="groups"></div>
+</section>
+
+<section class="wrap" id="gaps">
+  <h2>The camera is the main new engine work</h2>
+  <p>Today the camera is three numbers applied instantly, plus four compass headings, all aimed at the game board. A film needs a camera that can be anywhere, follow a character, take a set time to move, and say when it has finished.</p>
+  <div class="two">
+    <figure class="fig"><svg id="camA" viewBox="0 0 300 220" role="img" aria-label="Today: a camera snapping between four fixed positions around a board"></svg><figcaption><strong>Today.</strong> Distance, height and field of view, set at once. Four headings.</figcaption></figure>
+    <figure class="fig"><svg id="camB" viewBox="0 0 300 220" role="img" aria-label="Needed: a camera gliding along a path while tracking a moving character, then reporting completion"></svg><figcaption><strong>Needed.</strong> A timed move that tracks a character and reports completion, so the script knows when to continue.</figcaption></figure>
+  </div>
+
+  <h2 class="mt56">Two clocks, and a recorder that keeps real time</h2>
+  <p>Mindwalker's step clock advances the game rules in 0.16 second ticks. Pictures need a finer clock, one step per frame at 30 frames a second, and animation has to follow it. Meanwhile the recorder in viud samples the screen in real time. If the scene can't keep up, frames repeat or drop, and the recorder counts them.</p>
+  <figure class="fig wide" tabindex="0">
+    <svg id="clocks" viewBox="0 0 960 292" role="img" aria-label="Three moving timelines: game ticks every 0.16 seconds, picture frames every thirtieth of a second, and the recorder's frames with markers, repeats and drops"></svg>
+    <figcaption>Shown slowed down. The pass mark for the lab test is a 4K take with <code>dropped</code> at zero. Markers give the script frame-accurate cut points. Frame-stepped rendering is only worth building if that test fails.</figcaption>
+  </figure>
+
+  <h2 class="mt56">Where C code comes in</h2>
+  <p>Mindwalker's lock file shows four native links. Three can be cut for Lemnos. One probably stays, and you decide whether that is acceptable for a program outside the four engines.</p>
+  <figure class="fig wide" tabindex="0">
+    <svg id="purity" viewBox="0 0 960 290" role="img" aria-label="Lemnos linked to four native libraries. ALSA, libudev and X11 links are cut. The Wayland client link stays."></svg>
+    <figcaption>Sound for videos is added by <code>av</code>, so the film build needs no game audio at all. Live sound for lessons is an open question.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap" id="cast">
+  <h2>Half a dozen characters</h2>
+  <p>Four are fixed by MixViu's branding and the myth. The last two are my suggestions. These sprites are placeholders I drew for this page, not the real mascot.</p>
+  <div class="cast" id="castgrid"></div>
+  <div class="objs">
+    <div class="obj"><svg id="acmon" class="px" viewBox="0 0 16 16" aria-hidden="true"></svg><div><strong>Acmon, the anvil</strong><div class="muted small">Where work is tested. A natural prop for lessons about review and gates.</div></div></div>
+    <div class="obj"><svg id="fulmen" class="px" viewBox="0 0 16 16" aria-hidden="true"></svg><div><strong>Fulmen, the thunderbolt</strong><div class="muted small">What gets shipped. The thing the brothers make together.</div></div></div>
+  </div>
+  <p class="muted">Three brothers who check each other's work is a ready-made way to explain adversarial review.</p>
+</section>
+
+<section class="wrap" id="path">
+  <h2>A staged path, each step with a test a command can check</h2>
+  <p>Stage 0 costs almost nothing and answers the biggest technical unknown. Stages 1 to 3 are the real engineering. From stage 4 on the work is mostly writing and design.</p>
+  <div class="stones" id="stones" role="group" aria-label="Stages"></div>
+  <div class="sea" aria-hidden="true"></div>
+  <div class="panel stage" id="stage" aria-live="polite"></div>
+  <p class="muted">These tests are the kind mixops is built around: a brief whose completion contract is "this command exits 0".</p>
+</section>
+
+<section class="wrap" id="risks">
+  <h2>Risks and decisions for you</h2>
+  <ol class="risks">
+    <li><strong>Content is the hard part.</strong> The pipeline can make a film cheap to re-render. It can't make it good. Six characters with distinct movement and voices is a large design job whatever the tooling.</li>
+    <li><strong>Voice is the biggest unknown under the purity rule.</strong> Decide early whether speech is synthesised, recorded, or left as captions. Captions only is a legitimate first version.</li>
+    <li><strong>Art style decides the size of everything else.</strong> Blocky characters built in code keep the project pure and match the pixel-art mascot. Anything smoother brings in an authoring tool.</li>
+    <li><strong>How much C is acceptable outside the four engines.</strong> The Wayland client library is the likely sticking point.</li>
+    <li><strong>Real-time capture may be enough.</strong> Don't build frame-stepped rendering until stage 0 shows it is needed.</li>
+    <li><strong>Scope against the Alpha.</strong> None of this is on the path to 21 December. Your plan already puts it after the January mixops starter.</li>
+    <li><strong>Keep it honest as a demo.</strong> "Mix drives a third-party Bevy app exactly as agents drive MixViu's apps" stays true only if Lemnos gets no private shortcuts into the engines.</li>
+  </ol>
+
+  <h2 class="mt56">What was and wasn't verified</h2>
+  <table>
+    <tr><th class="w150">Read</th><td>The <code>av</code> app and service documentation and <code>core.mix</code>, the VFL specification, the <code>comp.record</code> command table, parts of the render source. Mindwalker's Bus control contract, <code>Cargo.toml</code>, lock file and a search of its source. MixViu at commit 7a73b40, mindwalker at 39420bc.</td></tr>
+    <tr><th>Not done</th><td>No builds, no runs, no measurement. The 4K capture rate, storage size and encode time are unmeasured.</td></tr>
+    <tr><th>Inferred</th><td>That animation follows real time and not the step clock. That Bevy 0.18 exposes the manual time control a picture clock needs. That a window can be recorded at 4K on a desk whose output is smaller.</td></tr>
+    <tr><th>Unknown to me</th><td>MixViu's audio service, the changelog's voiceover tool, and any existing publishing step.</td></tr>
+  </table>
+</section>
+</main>
+
+<footer class="wrap">Lemnos report, 17 December 2026. Single file, no network needed.</footer>
+
+<script src="lemnos.js"></script>
+</body>
+</html>

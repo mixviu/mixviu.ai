@@ -1,0 +1,59 @@
+{
+  "about": "The Lemnos feed. Newest entry FIRST. kind: spike (a video lab test, opens in spike/), report, note, image or other (link opens as given). log rows are [tag, text] with tag one of added, changed, measured, found, fixed, next.",
+  "entries": [
+    {
+      "id": "001-effectcraft-fox",
+      "kind": "spike",
+      "date": "2026-12-17",
+      "title": "Spike 001: a skinned character, a camera move and a caption at 4K",
+      "engine": "EffectCraft 0.26.0, headless",
+      "verdict": "pass",
+      "question": "Can a Mix script build and render a 4K shot in a third-party compositor over MCP, with no engine code of our own?",
+      "summary": "One Mix script sends 22 MCP calls: a 4K comp, a ground plane, a cool fill and a warm forge spot that casts shadows, a skinned glTF character playing its walk clip, a camera on an eased dolly and arc, and a caption that fades in and out. Then it saves, previews and renders.",
+      "log": [
+        ["added", "10 s of 3840 × 2160 at 30 fps, H.264, rendered with no ffmpeg."],
+        ["measured", "Build and preview in about 1 s; the full render took 194 s (1.5 frames a second) on the CPU."],
+        ["found", "A skinned glTF clip plays frame by frame, and eased camera keyframes land exactly on their path."],
+        ["next", "Get the GPU renderer working, then try a cyclops of our own instead of the sample fox."]
+      ],
+      "video": "media/001-effectcraft-fox.mp4",
+      "poster": "posters/001-effectcraft-fox.jpg",
+      "specs": [
+        ["Resolution", "3840 × 2160"],
+        ["Frame rate", "30 fps, 300 frames"],
+        ["Length", "10 s"],
+        ["Video", "H.264 High, 15 Mbit/s, no ffmpeg"],
+        ["File", "18.7 MB"]
+      ],
+      "measures": [
+        ["Build and preview", "about 1 s for all 22 calls"],
+        ["Render", "194 s, 1.5 frames a second"],
+        ["Encode", "23 s of the render"],
+        ["Renderer", "software (CPU): Vulkan was not available on the test desk"]
+      ],
+      "notes": [
+        "The skinned clip really plays: the legs move through the walk cycle from frame to frame, not just the camera.",
+        "Keyframes need the property's stopwatch on first; the MCP add_keyframe tool does that for you.",
+        "At 1.5 frames a second a three-minute 4K episode renders in about an hour: fine overnight, slow for trying ideas. Previews stay instant.",
+        "No live loop, so this route suits the film, not the interactive lesson."
+      ],
+      "credits": [
+        "Fox model by PixelMannen (CC0 1.0); rigging and animation by tomkranis (CC BY 4.0); glTF conversion by @AsoboStudio and @scurest (CC BY 4.0). From the Khronos glTF Sample Assets."
+      ]
+    },
+    {
+      "id": "report",
+      "kind": "report",
+      "date": "2026-12-17",
+      "title": "The Lemnos report: one scripted world for a game, demo videos and a film",
+      "summary": "The plan behind these spikes: a Bus-driven world where a Mix script is the screenplay, played live as a lesson or recorded as a video.",
+      "log": [
+        ["added", "What already works: viud capture, av rendering, and a Bevy game that is already a Bus citizen."],
+        ["added", "The gaps: a free camera, a picture-rate clock, characters, captions and a lesson runner."],
+        ["added", "The cast: Cyclops, Brontes, Arges and Steropes, with Acmon the anvil and Fulmen the thunderbolt."],
+        ["next", "A staged path, each stage with a test a command can check."]
+      ],
+      "link": "report/"
+    }
+  ]
+}
