@@ -161,12 +161,15 @@ shows it.
 
 ## Pitfalls (each one cost a render)
 
-- Encode with MixViu's own `av` when the shot has sound and is 256 frames
-  or fewer: render PNG frames (`--format png`), then `av render` (see spike
-  004, `av_timeline.mix`). Measured: faster (EffectCraft has no encoder speed
-  setting; av runs rav1e at speed 10), smaller and closer to the frames. Until
-  av gets a frame-sequence input, longer or silent shots use EffectCraft's
-  encoder as below.
+- Encode with MixViu's own `av` when the shot has sound: render PNG
+  frames (`--format png`), then `av render` with the folder as one `frames`
+  segment, `{"frames": "DIR", "at_s": 0, "duration_s": N}` (see spike 004,
+  `av_timeline.mix`; needs an av with MixViu PR #781). Measured: faster
+  (EffectCraft has no encoder speed setting; av runs rav1e at speed 10), and
+  at qp 100 a 6 s 4K card is 1.5 MB against EffectCraft's 7.5 MB. Do not feed
+  frames as one `still` each: every frame becomes a keyframe (4x larger) and
+  av refuses more than 256. av cannot yet encode a silent video, so silent
+  shots use EffectCraft's encoder as below.
 - The render queue ignores the WebM codec and writes VP9. Render through
   `effectcraft-cli --project spike.ecproj --gpu render --comp Shot --out
   video.webm --format webm --webm-codec av1 --bitrate 10000` (add `--audio

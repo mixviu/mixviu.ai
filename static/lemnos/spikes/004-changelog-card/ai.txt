@@ -12,9 +12,14 @@ encoder (the one that makes the changelog videos) replace EffectCraft's
 built-in AV1 encoder? Answer: yes to both. One command, `mix card.mix card
 779`, reads PR #779 with `gh`, fills an EffectCraft Essential Graphics
 template, renders 180 PNG frames on the GPU and has `av` encode them with a
-synthesised sting: a 6 s AV1 + Opus WebM in about 127 s on the test desk.
-Three cards from three PRs ran in one batch with no manual step. The video
-on this page is those three cards joined.
+synthesised sting: a 6 s AV1 + Opus WebM of about 1.6 MB in about 117 s on
+the test desk. Three cards from three PRs ran in one batch with no manual
+step. The video on this page is those three cards encoded as one reel.
+
+Update (same day): this spike found that `av` coded a PNG sequence as
+separate stills, every frame a keyframe. MixViu PR #781 added a `frames`
+segment (a PNG folder as one inter-coded source). With it each card went
+from 5.8 MB to 1.5 MB at better quality, and the reel from 20.5 MB to 4.9 MB.
 
 Page: https://mixviu.ai/lemnos/spikes/004-changelog-card/
 Shared reference (method, Mix rules, asset types, pitfalls): [the Lemnos ai.txt](../../ai.txt)
@@ -31,11 +36,11 @@ Shared reference (method, Mix rules, asset types, pitfalls): [the Lemnos ai.txt]
   Deterministic.
 - `sting.wav`: the sound, as made by `sting.mix`.
 - `av_timeline.mix`: turns a folder of PNG frames (and a WAV) into an `av
-  render` timeline. Reusable for any frame sequence up to 256 frames (see
-  Limitations).
-- `reel.mix`: an attempt to join several cards' frames into one `av`
-  timeline; it hits av's 256-source limit at 540 frames (kept to show the
-  limit; the published video was joined by stream copy instead).
+  render` timeline: one `frames` segment, or with `--stills` one still per
+  frame for an older `av`. Reusable for any PNG sequence.
+- `reel.mix`: joins several cards into one `av` timeline, one `frames`
+  segment per card with the sting under each, and encodes the reel (the
+  video on this page).
 - `values-779.json`, `values-770.json`, `values-408.json`: the data the
   three cards were made from.
 - `mcp_drive.mix`: the MCP stdio client (shared by all spikes).
@@ -50,8 +55,13 @@ Shared reference (method, Mix rules, asset types, pitfalls): [the Lemnos ai.txt]
    any GitHub account, for reading PRs. Check `which effectcraft-cli av gh`.
 2. Download this folder's files into an empty directory.
 3. One card: `mix card.mix card 779`. Expect a line like `card 779: values
-   0.6 s, frames 90.5 s, encode 35.6 s, total 126.8 s, 5815797 bytes ->
-   ./work/card-779.webm`. The frames are in `work/frames-779/`.
+   0.6 s, frames 89.4 s, encode 28.2 s, total 118.2 s, 1530249 bytes ->
+   ./work/card-779.webm`. The frames are in `work/frames-779/`. With an
+   `av` that predates `frames` segments, `card.mix` says so and falls back
+   to stills at qp 160 (about 5.8 MB).
+4b. The reel: after cards 779, 770 and 408, `mix reel.mix video.webm work
+   779 770 408` gives `reel: 540 frames, 18.0 s, encoded in 84.2 s, 9
+   keyframes, 4904931 bytes`.
 4. Your own PR: `mix card.mix card N` for any PR number in mixviu/mixviu (or
    change the `-R` repo in `card.mix`, mode `values`).
 5. Check: `ffprobe` shows av1 3840x2160 and opus 48000 Hz, 6 s. Look at
@@ -82,10 +92,12 @@ Shared reference (method, Mix rules, asset types, pitfalls): [the Lemnos ai.txt]
 3. Frames. `effectcraft-cli --gpu render --template card.ectemplate
    --values values.json --out frames/f.png --format png` writes
    `f_00000.png` to `f_00179.png`. About 90 s, 0.5 s a frame.
-4. Encode. `av_timeline.mix` writes a timeline with each PNG as a 1/30 s
-   still, the sting as the audio, rav1e speed 10 and qp 160; `av render
-   timeline.json --out card.webm --cpu N --mem 12G` encodes it and masters
-   the audio to -14 LUFS, -1 dBTP, as the changelog videos are. About 36 s.
+4. Encode. `av_timeline.mix` writes a timeline next to the frame folder
+   with one segment, `{"frames": "frames-779", "at_s": 0, "duration_s":
+   6}`, the sting as the audio, rav1e speed 10 and qp 100; `av render
+   timeline-779.json --out card.webm --cpu N --mem 12G` encodes it (keyframes
+   every 2 s, prediction in between) and masters the audio to -14 LUFS,
+   -1 dBTP, as the changelog videos are. About 28 s.
 
 ## What we measured (learn from these)
 
@@ -99,6 +111,11 @@ On the same frames, on an 8-core desk with an AMD Radeon 8060S:
   7.5 MB, PSNR 49.3 average but 37.8 at its worst frame. PNG + `av` at qp
   160 took 127 s (91 + 36), 5.8 MB, PSNR 47.8 average and 46.8 worst. At qp
   100 the same card is 14.3 MB (52.3 dB); qp 130 is 9.3 MB (49.8 dB).
+- The same card as one `frames` segment (av with PR #781): qp 160 gives
+  0.45 MB, qp 100 gives 1.5 MB, with 3 keyframes instead of 180, encoded in
+  28 s. Measured the same way against the frames, stills at qp 160 scored
+  45.9 dB average, the frames segment 45.2 dB at qp 160 and 47.4 dB at qp
+  100. qp 100 is the default now: a quarter of the stills size, and better.
 - EffectCraft has no encoder speed setting; `av` runs rav1e at speed 10.
   Drawing frames is now the larger cost, and it is EffectCraft's.
 
@@ -112,18 +129,11 @@ ring from a strong warm light (warm 22, not 60).
 
 ## Limitations
 
-- `av` takes the frames as separate stills, so every frame is a keyframe
-  (no prediction between frames): that is why qp 100 makes 19 Mbit/s here.
-  A frame-sequence input for `av` (one segment, inter-coded) is the fix and
-  is MixViu work, not done yet.
-- `av` refuses more than 256 distinct sources, so a frame sequence over 256
-  frames (8.5 s at 30 fps) cannot go in as stills; `reel.mix` shows it.
+- `frames` segments need an `av` from MixViu PR #781 or later. As stills,
+  every frame is a keyframe, and `av` refuses more than 256 sources (8.5 s).
 - `av` always masters audio and refuses silence, so it cannot encode a
   silent video (spike 002 has no sound and stays on EffectCraft's encoder).
 - 240 4K stills exceed `av`'s default memory budget: pass `--mem`.
-- The published video joins the three card files with `ffmpeg -f concat -c
-  copy` (no re-encode); the Opus timestamps overlap by a few samples at the
-  two joins.
 
 ## Permissions
 

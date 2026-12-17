@@ -19,7 +19,11 @@
         ],
         [
           "av_timeline.mix",
-          "Turns a folder of PNG frames and a WAV into an `av render` timeline (up to 256 frames)."
+          "Turns a folder of PNG frames and a WAV into an `av render` timeline: one `frames` segment, or `--stills` for an older av."
+        ],
+        [
+          "reel.mix",
+          "Joins several cards into one av timeline, a `frames` segment each, and encodes the reel."
         ],
         [
           "sting.mix",
@@ -28,10 +32,6 @@
         [
           "sting.wav",
           "The sting: 48 kHz, 16-bit, mono, 6 s."
-        ],
-        [
-          "reel.mix",
-          "Joins several cards' frames into one av timeline; hits av's 256-source limit at 540 frames, kept to show it."
         ],
         [
           "values-779.json",
@@ -58,25 +58,25 @@
         "`mix card.mix card 779` does everything for PR #779. First `gh pr view` gives the title, number, state, date and changed files; Mix strips the `type(scope):` prefix, wraps the title into two lines and picks the area from the changed files. That becomes `values-779.json`: Kicker, Title, Meta.",
         "The card itself is an EffectCraft Essential Graphics template, `card.ectemplate`, built once by `mix card.mix build` over MCP: the mascot ring extruded from the brand SVG, an eye that wakes on the clang at 0.9 s, a key light and a warm fill, a slow camera push, glow and vignette, and three Inter text layers exposed as the template's controls.",
         "EffectCraft renders the template with the values as 180 PNG frames: `effectcraft-cli --gpu render --template card.ectemplate --values values-779.json --format png`. About 90 s.",
-        "`av_timeline.mix` turns the frames and `sting.wav` into a timeline for `av`, MixViu's own encoder (the one behind the changelog videos): rav1e at speed 10, qp 160, audio mastered to -14 LUFS. `av render` encodes it in about 36 s.",
+        "`av_timeline.mix` writes a timeline for `av`, MixViu's own encoder (the one behind the changelog videos), with the whole folder as one `frames` segment and `sting.wav` as the sound: rav1e at speed 10, qp 100, audio mastered to -14 LUFS. `av render` encodes it in about 28 s.",
+        "The first version fed av one still per frame, which made every frame a keyframe: 5.8 MB a card even at qp 160, and av refused more than 256 frames. MixViu PR #781 added the `frames` segment, so the same card is now 1.5 MB at qp 100 with better fidelity.",
         "The sting is spike 003's anvil sound cut to one clang, synthesised by `sting.mix`.",
-        "Measured against EffectCraft's own encoder on the same frames: the card took 127 s instead of 192 s and came out 5.8 MB instead of 7.5 MB, with a steadier worst frame (46.8 dB against 37.8). On spike 003's heavy frames, av encoded in 54 s what took EffectCraft's encoder 256 s, smaller and closer to the source.",
-        "The video on this page is the three cards (PRs 779, 770 and 408) joined by stream copy."
+        "The video on this page is the three cards (PRs 779, 770 and 408) as one av timeline, a `frames` segment each, made by `reel.mix`: 4.9 MB for 18 s of 4K."
       ],
       "id": "004-changelog-card",
       "kind": "spike",
       "log": [
         [
           "added",
-          "A changelog title card from data: PR number in, finished 4K AV1 + Opus card out, in about 127 s with no hand editing."
+          "A changelog title card from data: PR number in, finished 4K AV1 + Opus card out, in under two minutes with no hand editing."
+        ],
+        [
+          "fixed",
+          "av now takes a PNG folder as one inter-coded `frames` segment (MixViu PR #781): each card 5.8 → 1.5 MB, the reel 20.5 → 4.9 MB, and no 256-frame cap."
         ],
         [
           "measured",
-          "PNG frames + av beat EffectCraft's built-in AV1: 127 s vs 192 s and 5.8 vs 7.5 MB on the card; 54 s vs 256 s of encoding on spike 003's frames."
-        ],
-        [
-          "found",
-          "av limits for frame sequences: every frame becomes a keyframe, at most 256 sources (8.5 s), and no silent video."
+          "PNG frames + av beat EffectCraft's built-in AV1: 117 s vs 192 s and 1.5 vs 7.5 MB on the card; 54 s vs 256 s of encoding on spike 003's frames."
         ],
         [
           "fixed",
@@ -84,21 +84,25 @@
         ],
         [
           "next",
-          "A frame-sequence input for av (inter-coded, no 256-frame cap), then cards straight into the nightly changelog."
+          "Silent video in av (for spike 002), then cards straight into the nightly changelog."
         ]
       ],
       "measures": [
         [
           "One card, end to end",
-          "about 127 s: values 0.6 s, PNG frames 91 s, av encode 36 s"
+          "about 117 s: values 0.6 s, PNG frames 89 s, av encode 28 s; 1.5 to 1.7 MB"
         ],
         [
           "Same card, EffectCraft's own AV1 + Opus",
           "192 s (drawing 89 s, encoder 103 s), 7.5 MB"
         ],
         [
-          "Card size and fidelity (PSNR vs frames)",
-          "av qp 160: 5.8 MB, 47.8 dB (worst 46.8); EffectCraft: 7.5 MB, 49.3 dB (worst 37.8)"
+          "Card as 180 stills vs one frames segment",
+          "stills qp 160: 180 keyframes, 5.8 MB, 45.9 dB; frames qp 100: 3 keyframes, 1.5 MB, 47.4 dB (PSNR vs the PNGs)"
+        ],
+        [
+          "The reel",
+          "540 frames in one av encode, 84 s, 9 keyframes, 4.9 MB (was 20.5 MB as three stills encodes joined)"
         ],
         [
           "Spike 003's frames, encode only",
@@ -111,9 +115,9 @@
       ],
       "notes": [
         "Drawing frames is now the bigger cost, and it is EffectCraft's; the encode is solved by dogfooding av.",
-        "av treats each PNG as its own still, so every frame is a keyframe: qp 160 keeps the card near 8 Mbit/s and the text crisp, but an inter-coded frame-sequence input would be far smaller.",
+        "A spike that finds a gap fixes it in MixViu: the `frames` segment went from finding to a tested PR on the desk within the session.",
         "PR titles are trimmed and wrapped in Mix, so the layout never depends on how long a title is.",
-        "The published video joins three finished cards by stream copy, because av refuses more than 256 sources in one timeline."
+        "`card.mix` falls back to stills at qp 160 on an av without frames segments, so it still works on an older install."
       ],
       "poster": "poster.jpg",
       "question": "Can a Mix script turn a pull request into a finished 4K title card with no hand editing, and can MixViu's own av encoder replace EffectCraft's?",
@@ -132,7 +136,7 @@
         ],
         [
           "Video",
-          "AV1 (rav1e speed 10, qp 160) in WebM, by MixViu av"
+          "AV1 (rav1e speed 10, qp 100) in WebM, by MixViu av, one frames segment per card"
         ],
         [
           "Audio",
@@ -140,10 +144,10 @@
         ],
         [
           "File",
-          "20.5 MB"
+          "4.9 MB"
         ]
       ],
-      "summary": "One command reads a PR with gh, fills an EffectCraft template, renders PNG frames on the GPU and has MixViu's av encode them with a synthesised sting: a 6 s AV1 + Opus card in about 127 s. Three PRs, three cards, one batch, no manual step.",
+      "summary": "One command reads a PR with gh, fills an EffectCraft template, renders PNG frames on the GPU and has MixViu's av encode them with a synthesised sting: a 6 s 4K AV1 + Opus card of about 1.6 MB in under two minutes. The spike also found a gap in av and fixed it: PNG frames now go in as one inter-coded segment, a quarter of the size.",
       "title": "Spike 004: a changelog title card from data",
       "verdict": "pass",
       "video": "video.webm"
