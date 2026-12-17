@@ -1,0 +1,140 @@
+-- SPDX-FileCopyrightText: 2026 Mark Constable <mc@mixviu.ai>
+-- SPDX-License-Identifier: MIT OR Apache-2.0
+-- version: 0.1.0
+-- Lemnos spike 005: changelog topic cards, spliced into a real episode.
+--   mix splice.mix AV_DIR DECK.json OUT.json [--to SECONDS] [--template T]
+-- AV_DIR is an episode's planned `av` folder (timeline.json, chapters.json
+-- and its sources, from the changelog pipeline's render-av.mix --plan-only).
+-- For every `topic-*` chapter it takes that slide's texts from DECK.json
+-- (PR numbers, title, summary), renders the spike 004 card template with
+-- them as PNG frames (AV_DIR/card-<topic>/, kept between runs), and replaces
+-- the topic slide's segment with a `frames` segment of the same length.
+-- Narration, music, crossfades and chapters are untouched.
+-- --to SECONDS cuts the result to its first SECONDS (an excerpt).
+-- Needs effectcraft-cli, and an av with frames segments to render OUT.json.
+$g = getopt(args(), {to: {arg: true}, template: {arg: true}})
+if len($g.errors) > 0 or len($g.rest) != 3 then raise("USAGE", "mix splice.mix AV_DIR DECK.json OUT.json [--to SECONDS] [--template T]") end
+$here = dirname(realpath(script_path()))
+$dir = realpath($g.rest[0])
+$deck = json_parse(read_file($g.rest[1]))
+$out = $g.rest[2]
+if not contains($out, "/") then $out = $dir .. "/" .. $out end
+$template = $g.opts.template ?? ($here .. "/card.ectemplate")
+$cli = env("EFFECTCRAFT_CLI")
+if $cli == "" then $cli = which("effectcraft-cli") ?? "" end
+if $cli == "" then raise("NO_EFFECTCRAFT", "effectcraft-cli not found: install EffectCraft or set EFFECTCRAFT_CLI") end
+$t = json_parse(read_file($dir .. "/timeline.json"))
+$KEEP = 158                     -- card frames before its fade-out
+$chapters = json_parse(read_file($dir .. "/chapters.json"))
+
+-- Wrap words into lines of at most $width characters, at most $max lines;
+-- an overlong last line ends in an ellipsis.
+fn wrap($text, $width, $max)
+  $lines = []
+  $cur = ""
+  for $w in split(trim($text), " ")
+    if $cur == "" then
+      $cur = $w
+    elif len($cur) + 1 + len($w) <= $width then
+      $cur = $cur .. " " .. $w
+    else
+      push($lines, $cur)
+      $cur = $w
+    end
+  end
+  if $cur != "" then push($lines, $cur) end
+  if len($lines) > $max then
+    $lines = slice($lines, 0, $max)
+    $lines[$max - 1] = $lines[$max - 1] .. "…"
+  end
+  return join($lines, "\n")
+end
+
+-- A slide's texts in scene order.
+fn texts($scene, $id)
+  $n = $scene[$id]
+  $acc = []
+  if $n.text != nil then push($acc, $n.text) end
+  for $c in ($n.children ?? [])
+    $acc = concat($acc, texts($scene, $c))
+  end
+  return $acc
+end
+
+$slides = {}
+for $s in $deck.slides
+  if starts_with($s.id ?? "", "topic-") then $slides[$s.id] = texts($s.scene, "root") end
+end
+
+$done = []
+for $c in $chapters
+  if not starts_with($c.s, "topic-") then continue end
+  $tx = $slides[$c.s]
+  if $tx == nil or len($tx) < 2 then raise("DECK", "no texts for " .. $c.s) end
+  -- The topic segment: the one whose start is nearest the chapter time.
+  $best = 0
+  for $i in range(0, len($t.video.segments) - 1)
+    if abs($t.video.segments[$i].at_s - $c.t) < abs($t.video.segments[$best].at_s - $c.t) then $best = $i end
+  end
+  $seg = $t.video.segments[$best]
+  if abs($seg.at_s - $c.t) > 1 then raise("SEGMENT", "no segment starts near " .. $c.s .. " at " .. $c.t) end
+  if $seg.path == nil then raise("SEGMENT", $c.s .. " is not a captured slide") end
+  -- Summary: the first sentence, without the "Demo: ..." note.
+  $summary = $tx[2] ?? ""
+  $summary = trim(re_replace($summary, "\\s*Demo:.*$", ""))
+  $values = {Kicker: $tx[0], Title: wrap($tx[1], 26, 2), Meta: wrap($summary, 52, 2)}
+  $vpath = $dir .. "/values-" .. $c.s .. ".json"
+  write_file($vpath, json_encode($values, true))
+  $fdir = $dir .. "/card-" .. $c.s
+  $have = is_dir($fdir) ? len(glob($fdir .. "/*.png")) : 0
+  if $have != 180 or not is_file($fdir .. ".values") or read_file($fdir .. ".values") != json_encode($values) then
+    if is_dir($fdir) then run_argv_must(["rm", "-rf", $fdir]) end
+    mkdir($fdir)
+    $t0 = monotonic()
+    $r = run_argv([$cli, "--gpu", "render", "--template", $template, "--values", $vpath, "--out", $fdir .. "/f.png", "--format", "png"], {timeout: 3600})
+    if not $r.ok then raise("FRAMES", $r.stderr) end
+    write_file($fdir .. ".values", json_encode($values))
+    print(fmt("%s: card frames in %.1f s", $c.s, monotonic() - $t0))
+  end
+  -- The episode crossfades every cut, so the card's own fade-out (from
+  -- 5.3 s) is dropped: a folder of hard links to frames 0-157 ends on the
+  -- full card, which av holds if the slot is longer. A short slot skips up
+  -- to 1 s of the dark opening so the text has time on screen.
+  $cut = $fdir .. "-cut"
+  if is_dir($cut) then run_argv_must(["rm", "-rf", $cut]) end
+  mkdir($cut)
+  for $f in slice(sort(glob($fdir .. "/*.png")), 0, $KEEP)
+    run_argv_must(["ln", $f, $cut .. "/" .. basename($f)])
+  end
+  $count = $seg.to_slot - $seg.from_slot
+  $skip = max(0, min(30, $KEEP - $count))
+  $t.video.segments[$best] = {frames: "card-" .. $c.s .. "-cut", from_slot: $skip, at_s: $seg.at_s, duration_s: $count / 30}
+  push($done, fmt("%s at %.2f s for %.2f s from card frame %d (was %s slots %d-%d)", $c.s, $seg.at_s, $count / 30, $skip, $seg.path, $seg.from_slot, $seg.to_slot))
+end
+if len($done) == 0 then raise("TOPICS", "no topic-* chapters in " .. $dir .. "/chapters.json") end
+
+if $g.opts.to != nil then
+  $end = to_number($g.opts.to)
+  $endf = round($end * 30)
+  $t.duration_s = $endf / 30
+  $t.video.segments = filter($t.video.segments, fn($s) = round($s.at_s * 30) < $endf)
+  $t.video.crossfades = filter($t.video.crossfades, fn($x) = round(($x.at_s + $x.duration_s) * 30) <= $endf)
+  $src = []
+  for $a in $t.audio.sources
+    if round($a.at_s * 30) >= $endf then continue end
+    $room = $t.duration_s - $a.at_s
+    if $a.to_s - $a.from_s > $room then
+      $a.to_s = $a.from_s + $room
+      $a.fade_out_s = min(1, $room / 2)
+    end
+    push($src, $a)
+  end
+  $t.audio.sources = $src
+  if $t.chapters != nil then $t.chapters = filter($t.chapters, fn($x) = $x.t < $t.duration_s - 1) end
+  $t.video.fade_out_s = 1
+end
+write_file($out, json_encode($t, true))
+for $d in $done
+  print("spliced " .. $d)
+end
+print("timeline: " .. $t.duration_s .. " s -> " .. $out)

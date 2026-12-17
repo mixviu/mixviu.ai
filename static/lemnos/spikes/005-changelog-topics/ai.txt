@@ -1,0 +1,126 @@
+---
+updated: 2026-12-17
+scope: /lemnos/spikes/005-changelog-topics/
+parent: https://mixviu.ai/lemnos/ai.txt
+---
+
+# Lemnos spike 005: animated topic cards inside a real changelog episode
+
+Question: can spike 004's card go into a real MixViu changelog episode, in
+place of the static topic slides, without touching the rest of the episode
+(narration, music, crossfades, chapters, loudness)? Answer: yes. One Mix
+script, `splice.mix`, reads the episode's planned `av` timeline and the
+deck, renders a card for each of the seven topics from the slide's own
+text, and swaps each topic slide for a `frames` segment of the same length.
+The whole 7 min 54 s 4K episode then renders as before: 40.3 MB against
+36.9 MB for the original, audio still at -14 LUFS. The video on this page is
+its first 70 s: the batch overview, then the first topic card.
+
+Page: https://mixviu.ai/lemnos/spikes/005-changelog-topics/
+Shared reference (method, Mix rules, asset types, pitfalls): [the Lemnos ai.txt](../../ai.txt)
+The card template and its making: [spike 004](../004-changelog-card/ai.txt)
+
+## Files in this folder
+
+- `splice.mix`: the whole spike. `mix splice.mix AV_DIR DECK.json OUT.json
+  [--to SECONDS] [--template T]`.
+- `values-topic-*.json`: the seven cards' values (Kicker, Title, Meta), as
+  `splice.mix` derived them from the deck.
+- `timeline-excerpt.json`: the `av render` timeline of the published
+  excerpt. Its sources (captured VFL slides, narration WAVs, card frames)
+  are not published; it shows what the splice produces.
+- `poster.jpg`, `video.webm`: a frame and the published 70 s excerpt.
+- From spike 004, needed: `card.ectemplate` (download it next to
+  `splice.mix`, or pass `--template`).
+
+## What an episode looks like to av
+
+The changelog pipeline records each part of an episode (deck slides, demo
+takes) and plans one `av render` timeline: 4K at 30 fps, about 24 segments
+that point into captured VFL recordings by slot range, a crossfade at
+every cut, narration and music as audio sources mastered to -14 LUFS, and
+chapters. The topic slides are ordinary segments (a slot range of a deck
+recording). The planner also writes `chapters.json`, which names each
+scene (`topic-dopus` at 34 s, and so on), and the deck (`deck.json`) holds
+each slide's widget tree with its text.
+
+## Recreate it
+
+1. Setup: everything spike 004 needs (EffectCraft 0.26+, a Vulkan driver,
+   Mix), and an `av` with `frames` segments (MixViu PR #781 or later).
+2. An episode: a MixViu changelog run directory with its `av` folder
+   planned (`render-av.mix --run RUN --plan-only` in the media pipeline;
+   it writes `RUN/av/timeline.json`, `chapters.json` and the sources).
+   Without a MixViu desk's episode runs, read on for the method and use
+   `timeline-excerpt.json` as the shape.
+3. Put `splice.mix` and spike 004's `card.ectemplate` in one folder.
+4. Splice: `mix splice.mix RUN/av RUN/deck.json full.json`. It prints one
+   line per topic, such as `spliced topic-dopus at 33.83 s for 6.43 s from
+   card frame 0 (was part-1.vfl slots 894-1087)`. Each card takes about
+   90 s to render the first time; cards are kept in `RUN/av/card-<topic>/`
+   and re-rendered only if their values change.
+5. Render: `av render RUN/av/full.json --out full.webm --cpu N --mem 12G`.
+   For an excerpt, splice with `--to 70` and render that instead.
+6. Check: same length as the original, an audio track at -14 LUFS, and a
+   card at each topic chapter (34 s, 113 s, 210 s, ...).
+
+## How the splice works
+
+1. The topics. Every `topic-*` entry in `chapters.json` is a topic slide.
+   The segment it belongs to is the one whose `at_s` is nearest the chapter
+   time (within 1 s), and it must be a captured slide (a `path` segment).
+2. The values. The slide's texts are collected from `deck.json` in widget
+   order: the PR numbers become the Kicker, the title is wrapped into at
+   most two lines of 26 characters, and the summary loses its trailing
+   `Demo: ...` note and is wrapped into two lines of 52.
+3. The frames. `effectcraft-cli --gpu render --template card.ectemplate
+   --values values-topic-X.json --format png` writes 180 frames.
+4. Fitting the slot. Topic slots run from 4.2 s to 7.8 s, and the card is
+   6 s with its own fade-out from 5.3 s. The episode already crossfades
+   every cut, so the card's fade is dropped: a folder of hard links to
+   frames 0 to 157 ends on the full card, and av holds that last frame if
+   the slot is longer. A short slot starts up to 1 s in (`from_slot`), so
+   the text still gets about 3 s on screen.
+5. The swap. The segment becomes `{"frames": "card-topic-X-cut",
+   "from_slot": N, "at_s": <same>, "duration_s": <same length>}`. Nothing
+   else in the timeline changes, so the crossfades into and out of the
+   slide now cross into and out of the card, and the narration over the
+   slide plays over the card.
+6. `--to SECONDS` cuts the timeline for an excerpt: later segments,
+   crossfades and chapters go, audio sources are trimmed with a short fade,
+   and the programme fades out over 1 s.
+
+## What we measured (learn from these)
+
+The 2026-12-16 nightly episode (batch #763, 23 PRs), 3840x2160, 474 s:
+
+- Original, as the nightly rendered it: 36.9 MB, 2,631 of 14,218 frames
+  encoded (static slides repeat), 31 keyframes, 431 s on a 4-CPU budget.
+- With the seven animated cards: 40.3 MB (+9 %), 3,317 frames encoded, 31
+  keyframes, 468 s on 8 CPUs, audio -14.0 LUFS. The 70 s excerpt: 7.8 MB,
+  91 s.
+- Re-planning the copied run reproduced the nightly's timeline exactly
+  (video and audio identical) once the run's absolute paths pointed at the
+  copy.
+- Seven cards: about 90 s of GPU rendering each, once.
+
+## Limitations
+
+- Every topic card has the same mascot animation; seven in one episode is
+  a lot of the same motion. A shorter or varied card is the next design
+  step.
+- The card length is fixed at 6 s; slots outside about 4 to 8 s would need
+  a template made to their length.
+- This splices into a finished plan after the fact. In the pipeline itself
+  the planner would emit the frames segments directly.
+
+## Permissions
+
+`splice.mix` and the values files: MIT OR Apache-2.0. The episode content
+is MixViu's public changelog. The mascot ring is the MixViu mascot (MIT OR
+Apache-2.0). Inter is EffectCraft's bundled copy (SIL Open Font License).
+
+## See Also
+
+- [Spike 004: a changelog title card from data](../004-changelog-card/ai.txt)
+- MixViu's `av`: https://github.com/mixviu/mixviu/tree/main/services/av

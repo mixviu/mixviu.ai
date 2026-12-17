@@ -1,0 +1,184 @@
+{
+  "audio": {
+    "channels": 2,
+    "master": {
+      "integrated_lufs": -14,
+      "true_peak_dbtp": -1
+    },
+    "sample_rate": 48000,
+    "sources": [
+      {
+        "at_s": 0,
+        "fade_in_s": 0,
+        "fade_out_s": 0.6,
+        "from_s": 0,
+        "path": "voice-0.wav",
+        "to_s": 5.366666666666666
+      },
+      {
+        "at_s": 4.766666666666667,
+        "fade_in_s": 0.6,
+        "fade_out_s": 0.6,
+        "from_s": 0,
+        "path": "voice-1.wav",
+        "to_s": 29.666666666666668
+      },
+      {
+        "at_s": 4.766666666666667,
+        "fade_in_s": 0.6,
+        "fade_out_s": 0.6,
+        "from_s": 0,
+        "path": "voice-2.wav",
+        "to_s": 29.666666666666668
+      },
+      {
+        "at_s": 4.766666666666667,
+        "fade_in_s": 0.6,
+        "fade_out_s": 0.6,
+        "from_s": 0,
+        "path": "voice-3.wav",
+        "to_s": 29.666666666666668
+      },
+      {
+        "at_s": 33.833333333333336,
+        "fade_in_s": 0.6,
+        "fade_out_s": 0.6,
+        "from_s": 0,
+        "path": "voice-4.wav",
+        "to_s": 6.433333333333334
+      },
+      {
+        "at_s": 39.666666666666664,
+        "fade_in_s": 0.6,
+        "fade_out_s": 0.6,
+        "from_s": 0,
+        "path": "voice-5.wav",
+        "to_s": 26.9
+      },
+      {
+        "at_s": 39.666666666666664,
+        "fade_in_s": 0.6,
+        "fade_out_s": 0.6,
+        "from_s": 0,
+        "path": "voice-6.wav",
+        "to_s": 26.9
+      },
+      {
+        "at_s": 65.96666666666667,
+        "fade_in_s": 0.6,
+        "fade_out_s": 1,
+        "from_s": 0,
+        "path": "voice-7.wav",
+        "to_s": 4.033333333333331
+      },
+      {
+        "at_s": 65.96666666666667,
+        "fade_in_s": 0.6,
+        "fade_out_s": 1,
+        "from_s": 0,
+        "path": "voice-8.wav",
+        "to_s": 4.033333333333331
+      },
+      {
+        "at_s": 65.96666666666667,
+        "fade_in_s": 0.6,
+        "fade_out_s": 1,
+        "from_s": 0,
+        "path": "voice-9.wav",
+        "to_s": 4.033333333333331
+      },
+      {
+        "at_s": 65.96666666666667,
+        "fade_in_s": 0.6,
+        "fade_out_s": 1,
+        "from_s": 0,
+        "path": "voice-10.wav",
+        "to_s": 4.033333333333331
+      },
+      {
+        "at_s": 65.96666666666667,
+        "fade_in_s": 0.6,
+        "fade_out_s": 1,
+        "from_s": 0,
+        "path": "voice-11.wav",
+        "to_s": 4.033333333333331
+      },
+      {
+        "at_s": 65.96666666666667,
+        "fade_in_s": 0.6,
+        "fade_out_s": 1,
+        "from_s": 0,
+        "path": "voice-12.wav",
+        "to_s": 4.033333333333331
+      }
+    ]
+  },
+  "duration_s": 70,
+  "encode": {
+    "chunks": 1,
+    "keyint_s": 60,
+    "qp": 100,
+    "speed": 10,
+    "threads": 8,
+    "tile_cols": 4,
+    "tile_rows": 4
+  },
+  "version": 1,
+  "video": {
+    "crossfades": [
+      {
+        "at_s": 4.766666666666667,
+        "duration_s": 0.6
+      },
+      {
+        "at_s": 33.833333333333336,
+        "duration_s": 0.6
+      },
+      {
+        "at_s": 39.666666666666664,
+        "duration_s": 0.6
+      },
+      {
+        "at_s": 65.96666666666667,
+        "duration_s": 0.6
+      }
+    ],
+    "fade_in_s": 0.6,
+    "fade_out_s": 1,
+    "fps": 30,
+    "height": 2160,
+    "segments": [
+      {
+        "at_s": 0,
+        "from_slot": 0,
+        "path": "part-0.vfl",
+        "to_slot": 161
+      },
+      {
+        "at_s": 4.766666666666667,
+        "from_slot": 0,
+        "path": "part-1.vfl",
+        "to_slot": 890
+      },
+      {
+        "at_s": 33.833333333333336,
+        "duration_s": 6.433333333333334,
+        "frames": "card-topic-dopus-cut",
+        "from_slot": 0
+      },
+      {
+        "at_s": 39.666666666666664,
+        "from_slot": 1096,
+        "path": "part-1.vfl",
+        "to_slot": 1903
+      },
+      {
+        "at_s": 65.96666666666667,
+        "from_slot": 0,
+        "path": "part-2.vfl",
+        "to_slot": 1427
+      }
+    ],
+    "width": 3840
+  }
+}

@@ -23,6 +23,7 @@ a new spike. Each spike's own ai.txt has the exact steps for that spike.
 - [002: the forge wakes (the mascot in 3D, fire, embers, fog, depth of field)](./spikes/002-forge-wakes/ai.txt)
 - [003: the first strike (synthesised sound in the WebM, sound driving the picture)](./spikes/003-first-strike/ai.txt)
 - [004: a changelog title card from data (a PR in, a finished card out; frames encoded by MixViu's own av)](./spikes/004-changelog-card/ai.txt)
+- [005: animated topic cards spliced into a real changelog episode (editing a planned av timeline)](./spikes/005-changelog-topics/ai.txt)
 
 Pages: https://mixviu.ai/lemnos/ (feed, newest first) and
 https://mixviu.ai/lemnos/spikes/<id>/ (one page per spike; its files are
@@ -168,8 +169,9 @@ shows it.
   (EffectCraft has no encoder speed setting; av runs rav1e at speed 10), and
   at qp 100 a 6 s 4K card is 1.5 MB against EffectCraft's 7.5 MB. Do not feed
   frames as one `still` each: every frame becomes a keyframe (4x larger) and
-  av refuses more than 256. av cannot yet encode a silent video, so silent
-  shots use EffectCraft's encoder as below.
+  av refuses more than 256. A silent shot needs an av with MixViu PR #787
+  (no audio sources gives a video-only file); until then silent shots use
+  EffectCraft's encoder as below.
 - The render queue ignores the WebM codec and writes VP9. Render through
   `effectcraft-cli --project spike.ecproj --gpu render --comp Shot --out
   video.webm --format webm --webm-codec av1 --bitrate 10000` (add `--audio
