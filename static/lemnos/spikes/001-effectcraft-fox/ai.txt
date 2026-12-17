@@ -1,0 +1,95 @@
+---
+updated: 2026-12-17
+scope: /lemnos/spikes/001-effectcraft-fox/
+parent: https://mixviu.ai/lemnos/ai.txt
+---
+
+# Lemnos spike 001: a skinned character, a camera move and a caption at 4K
+
+The first Lemnos spike. Question: can a Mix script build and render a 4K shot
+in a third-party compositor over MCP, with no engine code of our own? Answer:
+yes. One Mix script sends 20 MCP calls to EffectCraft (the build, a save and a preview) and gets back a 10 s,
+3840x2160, 30 fps shot: a skinned glTF fox playing its walk clip on a ground
+plane, a cool fill and a warm forge spotlight that casts shadows, a camera on
+an eased dolly and arc, and a caption that fades in and out.
+
+Page: https://mixviu.ai/lemnos/spikes/001-effectcraft-fox/
+Shared reference (method, Mix rules, asset types, pitfalls): [the Lemnos ai.txt](../../ai.txt)
+
+## Files in this folder
+
+- `shot.mix`: the whole shot as a step list; `preview` builds it and saves a
+  contact sheet, `render` also renders 4K AV1 WebM.
+- `mcp_drive.mix`: the MCP stdio client that sends the steps to
+  `effectcraft-cli mcp` and writes a JSONL transcript (shared by all spikes).
+- `assets/Fox.glb`, `assets/Fox-LICENSE.md`: the Khronos glTF sample fox
+  (skinned, clips Survey, Walk, Run) and its licence.
+- `poster.jpg`, `video.webm`: a frame and the published render.
+
+## Recreate it
+
+1. Setup (once): Mix 0.119+, EffectCraft 0.26+ (`mix tools/install.mix
+   --extra effectcraft --yes` from a MixViu checkout, as the desktop user), a
+   Vulkan driver for the GPU. Details in the parent ai.txt, "Setup".
+2. Download this folder's files into an empty directory, keeping
+   `assets/` as a subfolder: `shot.mix`, `mcp_drive.mix`, `assets/Fox.glb`,
+   `assets/Fox-LICENSE.md`.
+3. Check `which effectcraft-cli` finds it (the installer links it into
+   `~/.local/bin`). If not, link it there:
+   `ln -s ~/.local/opt/effectcraft/current/bin/effectcraft-cli ~/.local/bin/`.
+   The scripts also honour an `EFFECTCRAFT_CLI` environment variable holding
+   the full path.
+4. `mix shot.mix preview`. Expect `DONE steps=20 tool_errors=0` and a
+   contact sheet `reply-20-1.png` with frames at 0.5, 5 and 9.5 s. It also
+   writes `spike.ecproj`, `plan-preview.json` and `run-preview.jsonl`.
+5. `mix shot.mix render` builds again and renders `video.webm` (AV1, no
+   audio). On an AMD Radeon 8060S the GPU renders a 4K frame in about 147 ms
+   (CPU 796 ms); the AV1 encoder, software, takes most of the time.
+6. Check: `ffprobe` should show av1 3840x2160, 10 s; pull a frame at 5 s and
+   look at it: the fox should be mid-walk with the camera arcing round it.
+
+## What the script does, step by step
+
+1. `open_project {new: true}`, then `comp.new` 3840x2160, 30 fps, 10 s,
+   background #120d0a, renderer advanced3D.
+2. A 14000-wide plane primitive, rotated 90 on X, as the ground.
+3. An ambient fill (#6f8496, 35) and a spot "Forge" (#ffb070, 140) with a
+   70 degree cone, aimed at the fox, casting shadows.
+4. `layer.newModel {path: assets/Fox.glb}`, `geometryOptions/animation` = 2
+   (Walk), scale 150, turned -35 degrees; `material.set castsShadows on`.
+5. A two-node 35 mm camera keyframed from [800, 660, -4300] to
+   [2900, 780, -2900] looking at [1920, 880, 0], eased with `keys.setEase`
+   (influence 70) at both ends.
+6. A text layer "CYCLOPS: Welcome to Lemnos, the forge island." with opacity
+   keyframes 0.8 to 1.4 s (fade in) and 8.6 to 9.2 s (fade out).
+7. `save_project`, `render_preview`; with `render`, the CLI render.
+
+## Learn from it
+
+- Swap the model: any skinned .glb works the same way; read its clip list
+  with `effectcraft-cli --project spike.ecproj props Shot Fox --flat` and
+  set `geometryOptions/animation` to the clip's index.
+- Change the move: the camera is two keyframes and two eases; add more keys
+  for a longer path.
+- What it showed: skinned clips really play in a headless render (the legs
+  move through the cycle); keyframes need the stopwatch on, which the
+  `add_keyframe` tool does for you (`prop.set` with a time does not).
+
+## Limitations
+
+- Fox is a sample asset, not a Lemnos character.
+- No sound in this spike (see spike 003).
+- The original 001 render was H.264; the published file is AV1 WebM, the
+  format the site uses (Firefox without extra codecs cannot play H.264).
+
+## Permissions
+
+`shot.mix` and `mcp_drive.mix`: MIT OR Apache-2.0. Fox model: by PixelMannen
+(CC0 1.0); rigging and animation by tomkranis (CC BY 4.0); glTF conversion by
+@AsoboStudio and @scurest (CC BY 4.0), from the Khronos glTF Sample Assets.
+Keep that credit when you reuse it.
+
+## See Also
+
+- [Spike 002: the forge wakes](../002-forge-wakes/ai.txt)
+- [Spike 003: the first strike](../003-first-strike/ai.txt)

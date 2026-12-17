@@ -145,3 +145,13 @@ th{color:var(--mist);font-weight:500;width:42%}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rise,.reveal{opacity:1;transform:none}
 }
+
+/* spike page: how it was made, files */
+.panel.wide{margin-top:6px}
+.howto{margin:0;padding-left:1.4em;counter-reset:none}
+.howto li{margin:.7em 0;line-height:1.6}
+.panel code,.howto code{font-family:var(--mono);font-size:.88em;background:color-mix(in srgb,var(--ember) 12%,transparent);padding:.05em .35em;border-radius:3px}
+.files th{font-family:var(--mono);font-weight:500;white-space:nowrap;width:1%;padding-right:18px}
+.files .sz{white-space:nowrap;width:1%;padding-right:18px;color:var(--muted,#9a8f84);font-variant-numeric:tabular-nums}
+.files td,.files th{vertical-align:top}
+@media (max-width:720px){.files th,.files .sz{white-space:normal}}

@@ -1,0 +1,91 @@
+-- SPDX-FileCopyrightText: 2026 Mark Constable <mc@mixviu.ai>
+-- SPDX-License-Identifier: MIT OR Apache-2.0
+-- version: 0.2.0
+-- EffectCraft 4K spike: one Lemnos-style shot, built and rendered over MCP from Mix.
+--   mix shot.mix preview   build the shot, save it, return a 3-frame contact sheet
+--   mix shot.mix render    the same, then render 10 s of 3840x2160 30 fps AV1 WebM
+-- Needs assets/Fox.glb (Khronos glTF Sample Assets; credits in assets/Fox-LICENSE.md).
+-- The step list below is the "screenplay": every edit is an EffectCraft engine
+-- command sent as an MCP tools/call by mcp_drive.mix.
+$here = dirname(realpath(script_path()))
+$a = args()
+$mode = len($a) > 0 ? $a[0] : "preview"
+-- EffectCraft's CLI: $EFFECTCRAFT_CLI if set, else effectcraft-cli on PATH
+-- (install: mix tools/install.mix --extra effectcraft --yes, in the MixViu repo).
+$cli = env("EFFECTCRAFT_CLI")
+if $cli == "" then $cli = which("effectcraft-cli") ?? "" end
+if $cli == "" then raise("NO_EFFECTCRAFT", "effectcraft-cli not found: set EFFECTCRAFT_CLI or put it on PATH") end
+
+fn cmd($id, $params)
+  return {tool: "command_run", args: {id: $id, params: $params}}
+end
+
+fn prop($layer, $path, $value)
+  return {tool: "set_property", args: {comp: "Shot", layer: $layer, path: $path, value: $value}}
+end
+
+fn keyframes($layer, $path, $ks)
+  return {tool: "add_keyframe", args: {comp: "Shot", layer: $layer, path: $path, keys: $ks, interpolation: "bezier"}}
+end
+
+$cam0 = [800, 660, -4300]
+$cam1 = [2900, 780, -2900]
+
+$steps = [
+  {tool: "open_project", args: {new: true}},
+  cmd("comp.new", {name: "Shot", width: 3840, height: 2160, frameRate: 30, duration: 10, background: "#120d0a", renderer: "advanced3D"}),
+  -- set: a ground plane and the forge light
+  cmd("layer.new3dPrimitive", {kind: "plane", name: "Ground", width: 14000, height: 14000, position: [1920, 1080, 0], baseColor: "#4a3526", roughness: 0.9}),
+  prop("Ground", "transform/rotationX", 90),
+  cmd("layer.newLight", {kind: "Ambient", name: "Fill", color: "#6f8496", intensity: 35}),
+  cmd("layer.newLight", {kind: "Spot", name: "Forge", color: "#ffb070", intensity: 140, coneAngle: 70, coneFeather: 60, position: [300, 200, -1600], poi: [1920, 950, 0], castsShadows: true, shadowDarkness: 70, shadowDiffusion: 40}),
+  -- the character: a skinned glTF playing its Walk clip
+  cmd("layer.newModel", {path: $here .. "/assets/Fox.glb", name: "Fox", position: [1920, 1080]}),
+  prop("Fox", "geometryOptions/animation", 2),
+  prop("Fox", "transform/scale", [150, 150, 150]),
+  prop("Fox", "transform/rotationY", -35),
+  cmd("material.set", {layers: ["Fox"], castsShadows: "on"}),
+  -- the camera: one eased dolly and arc across the shot
+  cmd("layer.newCamera", {name: "Cam", type: "twoNode", preset: "35mm", position: $cam0, poi: [1920, 880, 0]}),
+  keyframes("Cam", "transform/position", [{time: 0, value: $cam0}, {time: 10, value: $cam1}]),
+  {tool: "command_run", args: {id: "keys.setEase", params: {layer: "Cam", path: "transform/position", time: 0, side: "out", influence: 70}}},
+  {tool: "command_run", args: {id: "keys.setEase", params: {layer: "Cam", path: "transform/position", time: 10, side: "in", influence: 70}}},
+  -- the caption: a 2D text layer, faded in and out
+  cmd("layer.newText", {text: "CYCLOPS: Welcome to Lemnos, the forge island.", name: "Caption", position: [1920, 1960], size: 110, fill: "#f2b640", justify: "center"}),
+  keyframes("Caption", "transform/opacity", [{time: 0.8, value: 0}, {time: 1.4, value: 100}, {time: 8.6, value: 100}, {time: 9.2, value: 0}]),
+  {tool: "get_property", args: {comp: "Shot", layer: "Fox", path: "geometryOptions/animation"}},
+  {tool: "save_project", args: {path: $here .. "/spike.ecproj"}},
+  {tool: "render_preview", args: {comp: "Shot", times: [0.5, 5, 9.5], columns: 3, max_side: 1280, labels: true}}
+]
+
+
+$plan = {argv: [$cli, "--gpu", "mcp", "--automation-read-root", $here, "--automation-write-root", $here], cwd: $here, steps: $steps}
+write_file($here .. "/plan-" .. $mode .. ".json", json_encode($plan))
+$t0 = time()
+$r = run_argv(["/opt/mix/bin/mix", $here .. "/mcp_drive.mix", $here .. "/plan-" .. $mode .. ".json", $here .. "/run-" .. $mode .. ".jsonl"], {timeout: 900})
+print(trim($r.stdout))
+print("elapsed " .. to_string(time() - $t0) .. " s")
+-- show tool errors and short results
+for $l in lines(read_file($here .. "/run-" .. $mode .. ".jsonl"))
+  $m = json_parse($l)
+  if $m.dir == "<-" and type($m.msg) == "map" and has_key($m.msg, "result") and type($m.msg.result) == "map" and has_key($m.msg.result, "content") then
+    for $c in $m.msg.result.content
+      if $c.type == "text" then
+        $tag = ($m.msg.result.isError ?? false) ? "ERR " : "ok  "
+        print($tag .. $m.msg.id .. ": " .. substr(replace($c.text, "\n", " "), 0, 220))
+      else
+        print("img " .. $m.msg.id .. ": " .. ($c.saved ?? "?"))
+      end
+    end
+  end
+end
+
+-- Render through the CLI, not the render queue: the queue ignores the WebM
+-- codec (it gives VP9), and mcp_drive.mix times a step out at 600 s.
+if $mode == "render" then
+  $t1 = time()
+  $rr = run_argv([$cli, "--project", $here .. "/spike.ecproj", "--gpu", "render", "--comp", "Shot", "--out", $here .. "/video.webm", "--format", "webm", "--webm-codec", "av1", "--bitrate", "10000", "--audio", "off"], {timeout: 3600})
+  print("render rc=" .. $rr.exit_code .. " in " .. to_string(time() - $t1) .. " s")
+  print(rtrim($rr.stdout))
+  print(rtrim($rr.stderr))
+end

@@ -1,0 +1,113 @@
+-- SPDX-FileCopyrightText: 2026 Mark Constable <mc@mixviu.ai>
+-- SPDX-License-Identifier: MIT OR Apache-2.0
+-- version: 0.1.0
+-- mcp_drive.mix PLAN.json TRANSCRIPT.jsonl : a minimal sequential MCP stdio client.
+-- PLAN: {argv: [...], cwd?: "...", env?: {...}, steps: [{method, params} | {tool, args}]}
+-- Sends initialize + notifications/initialized, then each step after the previous reply.
+-- Image content in replies is saved next to the transcript (N-k.png) and elided there.
+$a = args()
+$plan = json_parse(read_file($a[0]))
+$out = $a[1]
+$dir = dirname($out)
+write_file($out, "")
+$state = {next: 0, id: 0, fails: 0}
+
+fn log_line($dirn, $obj)
+  $t = read_file($out)
+  write_file($out, $t .. json_encode({t: now_iso(), dir: $dirn, msg: $obj}) .. "\n")
+end
+
+fn send_msg($obj)
+  log_line("->", $obj)
+  $ok = process_write($proc, json_encode($obj) .. "\n")
+end
+
+fn send_next()
+  if $state.next >= len($plan.steps) then
+    print("DONE steps=" .. to_string(len($plan.steps)) .. " tool_errors=" .. to_string($state.fails))
+    process_close_stdin($proc)
+    return nil
+  end
+  $s = $plan.steps[$state.next]
+  $state.next = $state.next + 1
+  if has_key($s, "sleep") then
+    sleep($s.sleep)
+    log_line("sleep", $s.sleep)
+    return send_next()
+  end
+  if has_key($s, "capture") then
+    $cap = $dir .. "/" .. $s.capture .. ".png"
+    $c = send comp comp.capture.frame path=$cap timeout=20
+    log_line("capture", {rc: $rc, result: $result})
+    return send_next()
+  end
+  $state.id = $state.id + 1
+  if has_key($s, "tool") then
+    send_msg({jsonrpc: "2.0", id: $state.id, method: "tools/call", params: {name: $s.tool, arguments: $s.args ?? {}}})
+  else
+    send_msg({jsonrpc: "2.0", id: $state.id, method: $s.method, params: $s.params ?? {}})
+  end
+end
+
+on proc.line
+  $ln = $event.args.line
+  if $event.args.stream == "stderr" then
+    log_line("stderr", $ln)
+  else
+    $m = nil
+    try
+      $m = json_parse($ln)
+    catch $e
+      log_line("<-raw", $ln)
+    end
+    if $m != nil then
+      if has_key($m, "result") and type($m.result) == "map" and has_key($m.result, "content") then
+        $k = 0
+        $content = []
+        for $c in $m.result.content
+          $k = $k + 1
+          if $c.type == "image" then
+            $png = $dir .. "/reply-" .. to_string($m.id) .. "-" .. to_string($k) .. ".png"
+            write_file($png, base64_decode($c.data))
+            push($content, {type: "image", mimeType: $c.mimeType, saved: $png})
+          else
+            push($content, $c)
+          end
+        end
+        $m.result.content = $content
+        if $m.result.isError ?? false then $state.fails = $state.fails + 1 end
+      end
+      log_line("<-", $m)
+      if has_key($m, "id") and $m.id != nil and (has_key($m, "result") or has_key($m, "error")) then
+        if $m.id == 0 then
+          send_msg({jsonrpc: "2.0", method: "notifications/initialized"})
+        end
+        send_next()
+      end
+    end
+  end
+end
+
+on proc.watch_exited
+  log_line("exit", $event.args)
+  print("server exited: " .. json_encode($event.args))
+  $state.done = true
+end
+
+$opts = {stdin: "pipe", overflow: "block", max_line: 16777216, stderr: "lines", tag: "mcp"}
+if has_key($plan, "cwd") then $opts.cwd = $plan.cwd end
+if has_key($plan, "env") then $opts.env = $plan.env end
+$proc = process_watch($plan.argv, $opts)
+send_msg({jsonrpc: "2.0", id: 0, method: "initialize", params: {protocolVersion: "2025-06-18",
+  capabilities: {}, clientInfo: {name: "mix-mcp-drive", version: "0.1.0"}}})
+$waited = 0
+while not ($state.done ?? false) and $waited < 6000
+  sleep(0.1)
+  $waited = $waited + 1
+end
+if not ($state.done ?? false) then
+  print("TIMEOUT after 600 s, step " .. to_string($state.next))
+  process_unwatch($proc)
+  exit(1)
+end
+exit(0)

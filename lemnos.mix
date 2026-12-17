@@ -1,5 +1,5 @@
 #!/opt/mix/bin/mix
--- version: 1.0.0
+-- version: 1.1.0
 -- Lemnos spike pages: one static page per spike, in its own folder.
 --   mix lemnos.mix DIST          (build.mix runs it after copying static/)
 -- Reads static/lemnos/feed.json (newest entry first) and writes
@@ -8,6 +8,12 @@
 -- static/lemnos/spikes/<id>/) and its video (AV1/Opus WebM, too big for git:
 -- media/lemnos/spikes/<id>/, uploaded by deploy.mix). No "#" routing: every
 -- spike has a real URL, /lemnos/spikes/<id>/.
+-- Every spike folder must also hold ai.txt (instructions for an AI agent to
+-- recreate or learn from the spike) and may hold the Mix scripts and assets
+-- that made it: the feed entry lists them in `files` ([path, description],
+-- relative to the folder) and explains the process in `howto` (paragraphs;
+-- `backticks` become code). The page lists ai.txt, the files and the video at
+-- the bottom, with sizes read from the files at build time.
 $root = dirname(realpath(script_path()))
 $a = args()
 if len($a) < 1 then raise("USAGE", "mix lemnos.mix DIST") end
@@ -45,6 +51,34 @@ fn items($list)
   return "<ul>" .. $h .. "</ul>"
 end
 
+-- escaped text with `code` spans
+fn rich($x)
+  return re_replace(esc($x), "`([^`]+)`", "<code>$1</code>")
+end
+
+fn steps($list)
+  $h = ""
+  for $x in ($list ?? [])
+    $h = $h .. "<li>" .. rich($x) .. "</li>"
+  end
+  return "<ol class=\"howto\">" .. $h .. "</ol>"
+end
+
+fn human($n)
+  if $n >= 1048576 then return fmt("%.1f MB", $n / 1048576) end
+  if $n >= 1024 then return fmt("%.0f KB", $n / 1024) end
+  return $n .. " bytes"
+end
+
+fn sizeof($path)
+  return is_file($path) ? human(stat($path).size) : ""
+end
+
+-- one table row per file: link, size, what it is
+fn filerow($name, $path, $what)
+  return "<tr><th><a href=\"" .. esc($name) .. "\">" .. esc($name) .. "</a></th><td class=\"sz\">" .. sizeof($path) .. "</td><td>" .. rich($what) .. "</td></tr>"
+end
+
 fn logrows($log)
   $h = ""
   for $r in ($log ?? [])
@@ -58,6 +92,16 @@ $i = 0
 for $s in $spikes
   $i = $i + 1
   if not has_key($s, "video") then raise("FEED", $s.id .. ": a spike needs a video (AV1/Opus WebM)") end
+  $src = $root .. "/static/lemnos/spikes/" .. $s.id
+  if not is_file($src .. "/ai.txt") then raise("FEED", $s.id .. ": a spike folder needs ai.txt (static/lemnos/spikes/" .. $s.id .. "/ai.txt)") end
+  $rows = filerow("ai.txt", $src .. "/ai.txt", "Complete instructions for an AI agent (for example Claude on another MixViu desk) to recreate this spike or learn from it: setup, every step, what worked and what did not.")
+  for $f in ($s.files ?? [])
+    if not is_file($src .. "/" .. $f[0]) then raise("FEED", $s.id .. ": listed file missing: " .. $f[0]) end
+    $rows = $rows .. filerow($f[0], $src .. "/" .. $f[0], $f[1])
+  end
+  $rows = $rows .. filerow($s.video, $root .. "/media/lemnos/spikes/" .. $s.id .. "/" .. $s.video, "The rendered video (AV1 WebM).")
+  $howto = len($s.howto ?? []) > 0 ? "<section class=\"panel wide\"><h2>How it was made</h2>" .. steps($s.howto) .. "</section>" : ""
+  $files = "<section class=\"panel wide\" id=\"files\"><h2>Files</h2><p class=\"muted\">Everything used to make this spike. Download these and follow ai.txt to make it again.</p><table class=\"files\">" .. $rows .. "</table></section>"
   $prev = $i > 1 ? "<a class=\"btn\" id=\"prev\" rel=\"prev\" href=\"../" .. esc($spikes[$i - 2].id) .. "/\">← Previous</a>" : "<span class=\"btn off\">← Previous</span>"
   $next = $i < $n ? "<a class=\"btn\" id=\"next\" rel=\"next\" href=\"../" .. esc($spikes[$i].id) .. "/\">Next →</a>" : "<span class=\"btn off\">Next →</span>"
   $credits = len($s.credits ?? []) > 0 ? "<section class=\"panel\"><h2>Credits</h2>" .. items($s.credits) .. "</section>" : ""
@@ -71,6 +115,7 @@ for $s in $spikes
 <meta name=\"description\" content=\"" .. esc($s.question) .. "\">
 <link rel=\"icon\" href=\"/favicon.svg\">
 <link rel=\"stylesheet\" href=\"../../spikes.css\">
+<link rel=\"prefetch\" href=\"ai.txt\">
 </head>
 <body class=\"viewer\">
 
@@ -107,9 +152,11 @@ for $s in $spikes
       <a class=\"btn dl\" href=\"" .. esc($s.video) .. "\" download>Download the video</a>
     </div>
   </div>
+  " .. $howto .. "
+  " .. $files .. "
 </main>
 
-<footer class=\"wrap muted small\"><a href=\"../../report/\">The Lemnos report</a> · ← and → step through the spikes.</footer>
+<footer class=\"wrap muted small\"><a href=\"../../report/\">The Lemnos report</a> · <a href=\"ai.txt\">ai.txt</a> · ← and → step through the spikes.</footer>
 
 <script src=\"../../spikes.js\"></script>
 </body>
