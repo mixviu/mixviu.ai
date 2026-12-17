@@ -70,6 +70,9 @@ section{position:relative}
 .nav a[aria-current="page"]{color:var(--text)}
 .nav a[aria-current="page"]::after{content:"";position:absolute;left:13px;right:13px;bottom:3px;height:2px;border-radius:2px;background:var(--grad)}
 .tools{display:flex;gap:6px;align-items:center}
+/* Try it: on every page and outside the collapsing nav, so a first-time visitor sees it at any width. */
+.try-btn{display:inline-flex;align-items:center;height:38px;padding:0 15px;border-radius:10px;font-weight:650;font-size:.92rem;color:var(--bg);background:var(--mix);white-space:nowrap;transition:transform .2s var(--spring),filter .2s}
+.try-btn:hover{text-decoration:none;filter:brightness(1.12);transform:translateY(-1px)}
 .icon-btn{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--soft);cursor:pointer;transition:transform .2s var(--spring),color .2s,border-color .2s}
 .icon-btn:hover{color:var(--text);border-color:var(--line2);transform:translateY(-1px)}
 .icon-btn svg{width:18px;height:18px}
