@@ -28,6 +28,10 @@ sha256sum -c --ignore-missing SHA256SUMS</code></pre>
 <p>You need <code>openssh</code> (<code>pacman -S openssh</code> on Arch). The full steps are in <a href="{{gh}}/blob/main/docs/install.md">docs/install.md</a>.</p>
 </div>
 
+<div class="card" data-reveal data-d="200" id="bootstrap"><h3>Bootstrap checksums</h3>
+<p>The quickest start is one file, <code>mix-static</code>. Download it from the release, then compare its SHA-256 with the value below before you run it. A value is recorded here only after the release's signature has been checked against the key above.</p>
+{{bootstrap_checksums}}
+</div>
 <div class="card" data-reveal data-d="240"><h3>What a signature does and doesn't prove</h3>
 <p>A good signature means the file is exactly what the MixViu release process published. It does not prove the build was clean or reproducible: releases are built on our own build machines, and reproducible builds are later work. If the key ever changes, the new key appears here and in the release notes, and the old key keeps verifying the releases it signed.</p>
 </div>
