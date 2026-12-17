@@ -1,0 +1,204 @@
+-- SPDX-FileCopyrightText: 2026 Mark Constable <mc@mixviu.ai>
+-- SPDX-License-Identifier: MIT OR Apache-2.0
+-- version: 0.1.0
+-- Lemnos spike 004: a changelog title card from data.
+--   mix card.mix build             build the Card comp over MCP, expose its text
+--                                  as Essential Graphics controls, export
+--                                  card.ectemplate, save a contact sheet
+--   mix card.mix values N [OUT]    write values.json for merged PR #N of
+--                                  mixviu/mixviu (gh, public fields only)
+--   mix card.mix frames V DIR      render the template with values V as PNGs
+--   mix card.mix card N [WORK]     all of it for PR #N: values, PNG frames,
+--                                  then MixViu's `av` encodes them with
+--                                  sting.wav (AV1 + Opus WebM, qp 160) into
+--                                  WORK/card-N.webm (WORK defaults to ./work)
+-- Needs effectcraft-cli, gh (for values), and mix + av from a MixViu install;
+-- build needs sting.wav (mix sting.mix) and mcp_drive.mix next to this file.
+-- The card: the MixViu mascot (extruded ring, red eye) wakes on a dark set,
+-- an anvil clang lands with the eye, the kicker, PR title and meta line
+-- slide in, and everything fades out. 6 s, 3840x2160, 30 fps.
+$here = dirname(realpath(script_path()))
+$a = args()
+$mode = len($a) > 0 ? $a[0] : "build"
+$cli = env("EFFECTCRAFT_CLI")
+if $cli == "" then $cli = which("effectcraft-cli") ?? "" end
+if $cli == "" then raise("NO_EFFECTCRAFT", "effectcraft-cli not found: set EFFECTCRAFT_CLI or put it on PATH") end
+$C = "Card"
+
+fn cmd($id, $params)
+  return {tool: "command_run", args: {id: $id, params: $params}}
+end
+fn prop($layer, $path, $value)
+  return {tool: "set_property", args: {comp: "Card", layer: $layer, path: $path, value: $value}}
+end
+fn kf($layer, $path, $ks)
+  return {tool: "add_keyframe", args: {comp: "Card", layer: $layer, path: $path, keys: $ks, interpolation: "bezier"}}
+end
+fn ease($layer, $path, $t, $side)
+  return cmd("keys.setEase", {layer: $layer, path: $path, time: $t, side: $side, influence: 80})
+end
+
+-- Break a title into at most two lines of about W characters (word
+-- boundaries; an over-long second line is cut with an ellipsis).
+fn wrap_title($t, $w)
+  -- the area is in the meta line, so drop a conventional-commit "type(scope): "
+  $t = re_replace(trim($t), "^[a-z]+(\\([^)]*\\))?!?: ", "")
+  $t = upper(left($t, 1)) .. substr($t, 1)
+  $lines = [""]
+  for $word in split($t, " ")
+    $cur = $lines[len($lines) - 1]
+    if $cur == "" then
+      $lines[len($lines) - 1] = $word
+    elif len($cur) + 1 + len($word) <= $w or len($lines) == 2 then
+      $lines[len($lines) - 1] = $cur .. " " .. $word
+    else
+      push($lines, $word)
+    end
+  end
+  if len($lines) == 2 and len($lines[1]) > $w + 4 then $lines[1] = left($lines[1], $w + 1) .. "…" end
+  return join($lines, "\n")
+end
+
+-- values.json for a merged PR: title, "#N · area · date", and a kicker
+if $mode == "values" then
+  if len($a) < 2 then raise("USAGE", "mix card.mix values PR_NUMBER [OUT.json]") end
+  $r = run_argv_must(["gh", "pr", "view", $a[1], "-R", "mixviu/mixviu", "--json", "number,title,mergedAt,state,files"], {timeout: 60})
+  $pr = json_parse($r)
+  -- area: the top folder pair most of the changed files sit in (services/webd -> webd)
+  $areas = {}
+  for $f in ($pr.files ?? [])
+    $parts = split($f.path, "/")
+    $k = len($parts) >= 2 ? $parts[1] : "repo"
+    $areas[$k] = ($areas[$k] ?? 0) + 1
+  end
+  $area = ""
+  $best = 0
+  for $k in keys($areas)
+    if $areas[$k] > $best then
+      $best = $areas[$k]
+      $area = $k
+    end
+  end
+  $date = left($pr.mergedAt ?? now_iso(), 10)
+  $state = $pr.state == "MERGED" ? "merged" : lower($pr.state)
+  $v = {Kicker: "MIXVIU CHANGELOG", Title: wrap_title($pr.title, 26), Meta: "#" .. $pr.number .. " · " .. $area .. " · " .. $state .. " " .. $date}
+  $out = len($a) > 2 ? $a[2] : $here .. "/values-" .. $pr.number .. ".json"
+  write_file($out, json_encode($v, true) .. "\n")
+  print("wrote " .. $out .. ": " .. json_encode($v))
+  exit(0)
+end
+
+if $mode == "frames" then
+  if len($a) < 3 then raise("USAGE", "mix card.mix frames VALUES.json DIR") end
+  mkdir($a[2])
+  $t = monotonic()
+  $r = run_argv([$cli, "--gpu", "render", "--template", $here .. "/card.ectemplate", "--values", $a[1], "--out", $a[2] .. "/f.png", "--format", "png"], {timeout: 3600})
+  print(rtrim($r.stdout))
+  print(rtrim($r.stderr))
+  print(fmt("frames rc=%d in %.1f s", $r.exit_code, monotonic() - $t))
+  exit($r.exit_code)
+end
+
+-- One finished card: values, PNG frames from the template, then MixViu's own
+-- `av` encodes them with the sting (AV1 + Opus WebM, audio mastered to -14 LUFS).
+if $mode == "card" then
+  if len($a) < 2 then raise("USAGE", "mix card.mix card PR_NUMBER [WORK_DIR]") end
+  $n = $a[1]
+  $work = len($a) > 2 ? $a[2] : $here .. "/work"
+  $fdir = $work .. "/frames-" .. $n
+  if is_dir($fdir) then run_argv_must(["rm", "-rf", $fdir]) end
+  mkdir($fdir)
+  $mix = which("mix") ?? "/opt/mix/bin/mix"
+  $av = which("av") ?? "/opt/mix/bin/av"
+  $t0 = monotonic()
+  run_argv_must([$mix, script_path(), "values", $n, $work .. "/values-" .. $n .. ".json"], {timeout: 120})
+  $t1 = monotonic()
+  $fr = run_argv([$cli, "--gpu", "render", "--template", $here .. "/card.ectemplate", "--values", $work .. "/values-" .. $n .. ".json", "--out", $fdir .. "/f.png", "--format", "png"], {timeout: 3600})
+  if not $fr.ok then raise("FRAMES", $fr.stderr) end
+  $t2 = monotonic()
+  run_argv_must([$mix, $here .. "/av_timeline.mix", $fdir, "timeline.json", "--wav", $here .. "/sting.wav", "--qp", "160"], {timeout: 120})
+  $out = $work .. "/card-" .. $n .. ".webm"
+  if is_file($out) then remove($out) end   -- av refuses to overwrite
+  $er = run_argv([$av, "render", $fdir .. "/timeline.json", "--out", $out, "--cpu", trim(run_argv_must(["nproc"])), "--mem", "12G"], {timeout: 3600})
+  if not $er.ok then raise("ENCODE", $er.stderr) end
+  $t3 = monotonic()
+  $rec = json_parse(trim($er.stdout))
+  print(fmt("card %s: values %.1f s, frames %.1f s, encode %.1f s, total %.1f s, %d bytes -> %s", $n, $t1 - $t0, $t2 - $t1, $t3 - $t2, $t3 - $t0, $rec.bytes, $out))
+  exit(0)
+end
+
+$ring = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path d=\"M320 382.76A142 142 0 1 0 192 382.76\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"68\" stroke-linecap=\"round\"/></svg>"
+$S = 2.2
+$M = [1020, 1080, 0]
+$TX = 1760                      -- text column left edge
+$steps = [
+  {tool: "open_project", args: {new: true}},
+  cmd("comp.new", {name: $C, width: 3840, height: 2160, frameRate: 30, duration: 6, background: "#0a0706", renderer: "advanced3D"}),
+  -- a dark back wall so light has something to land on
+  cmd("layer.new3dPrimitive", {kind: "plane", name: "Wall", width: 14000, height: 8000, position: [1920, 1080, 900], baseColor: "#1d140d", roughness: 100}),
+  cmd("material.set", {layers: ["Wall"], acceptsShadows: "on"}),
+  -- the mascot
+  cmd("edit.pasteSvg", {svg: $ring, name: "Ring", comp: $C}),
+  cmd("layer.setSwitch", {layers: ["Ring"], switch: "threeD", value: true}),
+  prop("Ring", "transform/position", $M),
+  prop("Ring", "transform/scale", [$S * 100, $S * 100, $S * 100]),
+  prop("Ring", "geometryOptions/extrusionDepth", 40),
+  prop("Ring", "geometryOptions/bevelStyle", 2),
+  prop("Ring", "geometryOptions/bevelDepth", 6),
+  cmd("material.set", {layers: ["Ring"], castsShadows: "on"}),
+  prop("Ring", "materialOptions/specularIntensity", 80),
+  prop("Ring", "materialOptions/specularShininess", 40),
+  kf("Ring", "transform/rotationY", [{time: 0, value: -28}, {time: 1.2, value: -8}, {time: 6, value: 6}]),
+  ease("Ring", "transform/rotationY", 1.2, "in"),
+  ease("Ring", "transform/rotationY", 1.2, "out"),
+  cmd("layer.new3dPrimitive", {kind: "sphere", name: "Eye", radius: 46 * $S, position: [$M[0], $M[1], $M[2] - 20], baseColor: "#200000", emissive: "#120000", roughness: 25}),
+  -- the eye wakes on the clang at 0.9 s
+  kf("Eye", "materialOptions/emissive", [{time: 0.75, value: [0.07, 0, 0, 1]}, {time: 0.95, value: [1, 0, 0, 1]}]),
+  kf("Eye", "materialOptions/baseColor", [{time: 0.75, value: [0.12, 0, 0, 1]}, {time: 0.95, value: [1, 0, 0, 1]}]),
+  -- light
+  cmd("layer.newLight", {kind: "Ambient", name: "Fill", color: "#7a8aa0", intensity: 18}),
+  cmd("layer.newLight", {kind: "Spot", name: "Key", color: "#fff1e0", intensity: 55, coneAngle: 40, coneFeather: 90, position: [$M[0] - 1300, $M[1] - 1500, $M[2] - 2400], poi: $M, castsShadows: true, shadowDarkness: 60, shadowDiffusion: 80}),
+  cmd("layer.newLight", {kind: "Point", name: "Warm", color: "#ff8a3a", intensity: 22, position: [2600, 1500, -600]}),
+  cmd("layer.newLight", {kind: "Point", name: "EyeLight", color: "#ff2010", intensity: 0, falloff: 1, radius: 220, falloffDistance: 800, position: [$M[0], $M[1], $M[2] - 160]}),
+  kf("EyeLight", "lightOptions/intensity", [{time: 0.75, value: 0}, {time: 0.95, value: 40}, {time: 1.6, value: 24}]),
+  -- camera: a slow push
+  cmd("layer.newCamera", {name: "Cam", type: "twoNode", preset: "35mm", position: [1700, 1080, -3300], poi: [1800, 1080, 0]}),
+  kf("Cam", "transform/position", [{time: 0, value: [1700, 1080, -3300]}, {time: 6, value: [1800, 1060, -2900]}]),
+  -- atmosphere
+  cmd("layer.newAdjustment", {name: "Atmos"}),
+  cmd("effect.apply", {effect: "Glow", layers: ["Atmos"]}),
+  prop("Atmos", "effects/#1/threshold", 80),
+  prop("Atmos", "effects/#1/radius", 60),
+  cmd("effect.apply", {effect: "Vignette", layers: ["Atmos"]}),
+  prop("Atmos", "effects/#2/amount", 45),
+  -- text, 2D on top of the atmosphere (no glow on type): kicker, title, meta
+  cmd("layer.newText", {text: "MIXVIU CHANGELOG", name: "Kicker", position: [$TX, 820], font: "Inter", style: "Bold", size: 70, fill: "#ff7a1a", tracking: 240, justify: "left"}),
+  cmd("layer.newText", {text: "A merged pull request\ntitle goes here", name: "Title", position: [$TX, 1010], font: "Inter", style: "Bold", size: 128, fill: "#f4ede6", leading: 152, justify: "left"}),
+  cmd("layer.newText", {text: "#000 · area · merged 2026-01-01", name: "Meta", position: [$TX, 1340], font: "Inter", style: "Regular", size: 66, fill: "#c9b8a8", justify: "left"}),
+  kf("Kicker", "transform/opacity", [{time: 1.0, value: 0}, {time: 1.4, value: 100}, {time: 5.3, value: 100}, {time: 5.8, value: 0}]),
+  kf("Title", "transform/opacity", [{time: 1.2, value: 0}, {time: 1.7, value: 100}, {time: 5.3, value: 100}, {time: 5.8, value: 0}]),
+  kf("Title", "transform/position", [{time: 1.2, value: [$TX, 1050]}, {time: 1.8, value: [$TX, 1010]}]),
+  ease("Title", "transform/position", 1.8, "in"),
+  kf("Meta", "transform/opacity", [{time: 1.8, value: 0}, {time: 2.3, value: 100}, {time: 5.3, value: 100}, {time: 5.8, value: 0}]),
+  -- the clang under the eye
+  cmd("file.import", {paths: [$here .. "/sting.wav"]}),
+  cmd("layer.addItem", {item: "sting.wav", time: 0}),
+  -- Essential Graphics: the three texts are the template's controls
+  cmd("essential.setPrimary", {comp: $C}),
+  cmd("essential.setName", {comp: $C, name: "MixViu changelog card"}),
+  cmd("essential.addProperty", {comp: $C, layer: "Kicker", path: "text/sourceText", name: "Kicker"}),
+  cmd("essential.addProperty", {comp: $C, layer: "Title", path: "text/sourceText", name: "Title"}),
+  cmd("essential.addProperty", {comp: $C, layer: "Meta", path: "text/sourceText", name: "Meta"}),
+  cmd("essential.list", {comp: $C}),
+  cmd("expr.errors", {comp: $C}),
+  {tool: "save_project", args: {path: $here .. "/card.ecproj"}},
+  cmd("essential.exportTemplate", {comp: $C, path: $here .. "/card.ectemplate", name: "MixViu changelog card"}),
+  cmd("essential.templateInfo", {path: $here .. "/card.ectemplate"}),
+  {tool: "render_preview", args: {comp: $C, times: [0.5, 1.0, 2.5, 5.6], columns: 2, max_side: 1600, labels: true}}
+]
+
+$plan = {argv: [$cli, "--gpu", "mcp", "--autosave", "--automation-read-root", $here, "--automation-write-root", $here], cwd: $here, steps: $steps}
+write_file($here .. "/plan-build.json", json_encode($plan, true))
+$r = run_argv(["mix", $here .. "/mcp_drive.mix", $here .. "/plan-build.json", $here .. "/run-build.jsonl"], {timeout: 900})
+print(rtrim($r.stdout))
+if not $r.ok then print(rtrim($r.stderr)) end

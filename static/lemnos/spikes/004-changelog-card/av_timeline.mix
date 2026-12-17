@@ -1,0 +1,38 @@
+-- SPDX-FileCopyrightText: 2026 Mark Constable <mc@mixviu.ai>
+-- SPDX-License-Identifier: MIT OR Apache-2.0
+-- version: 0.1.0
+-- av_timeline.mix FRAMES_DIR OUT.json [--wav FILE.wav] [--speed N] [--qp N]
+-- Writes an `av render` timeline that plays every PNG in FRAMES_DIR (sorted)
+-- as one 30 fps frame each, with an optional WAV as the sound. Paths in the
+-- timeline are relative to FRAMES_DIR, so OUT.json is written there too if
+-- OUT.json is a bare name.
+$g = getopt(args(), {wav: {arg: true}, speed: {arg: true}, qp: {arg: true}})
+if len($g.errors) > 0 or len($g.rest) != 2 then raise("USAGE", "av_timeline.mix FRAMES_DIR OUT.json [--wav F] [--speed N] [--qp N]") end
+$dir = realpath($g.rest[0])
+$frames = map(sort(glob($dir .. "/*.png")), fn($p) = basename($p))
+if len($frames) == 0 then raise("NO_FRAMES", $dir) end
+$fps = 30
+$segs = []
+$i = 0
+for $f in $frames
+  push($segs, {still: $f, at_s: $i / $fps, duration_s: 1 / $fps})
+  $i = $i + 1
+end
+$dur = len($frames) / $fps
+$t = {
+  version: 1,
+  duration_s: $dur,
+  encode: {speed: to_number($g.opts.speed ?? "10"), qp: to_number($g.opts.qp ?? "100"), tile_cols: 4, tile_rows: 4, threads: 8, chunks: 1, keyint_s: 2},
+  video: {width: 3840, height: 2160, fps: $fps, segments: $segs, crossfades: [], fade_in_s: 0, fade_out_s: 0}
+}
+-- av always wants an audio block (no sources = silence) and refuses paths
+-- outside the timeline folder, so the WAV is copied next to the frames.
+$t.audio = {sample_rate: 48000, channels: 2, master: {integrated_lufs: -14, true_peak_dbtp: -1}, sources: []}
+if $g.opts.wav != nil then
+  copy($g.opts.wav, $dir .. "/sound.wav")
+  $t.audio.sources = [{path: "sound.wav", at_s: 0, from_s: 0, to_s: $dur, fade_in_s: 0, fade_out_s: 0}]
+end
+$out = $g.rest[1]
+if not contains($out, "/") then $out = $dir .. "/" .. $out end
+write_file($out, json_encode($t, true))
+print("timeline: " .. len($frames) .. " frames, " .. $dur .. " s -> " .. $out)
