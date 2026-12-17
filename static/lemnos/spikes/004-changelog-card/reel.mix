@@ -1,45 +1,37 @@
 -- SPDX-FileCopyrightText: 2026 Mark Constable <mc@mixviu.ai>
 -- SPDX-License-Identifier: MIT OR Apache-2.0
--- version: 0.1.0
--- reel.mix OUT.webm WORK_DIR N... : join the PNG frames of several cards
--- (WORK_DIR/frames-N, made by `mix card.mix card N`) into one `av` timeline
--- with the sting under each card, and encode it as one AV1 + Opus WebM.
+-- version: 0.2.0
+-- reel.mix OUT.webm WORK_DIR N... : join several cards' PNG frames
+-- (WORK_DIR/frames-N, made by `mix card.mix card N`) into one `av` timeline,
+-- one frames segment per card with the sting under each, and encode it as
+-- one AV1 + Opus WebM. Needs an av with frames segments (each card folder
+-- is one source; as stills, av would refuse past 256 frames).
 $here = dirname(realpath(script_path()))
 $a = args()
 if len($a) < 3 then raise("USAGE", "mix reel.mix OUT.webm WORK_DIR N...") end
 $out = realpath(dirname($a[0])) .. "/" .. basename($a[0])
 $work = realpath($a[1])
-$dir = $work .. "/reel"
-if is_dir($dir) then run_argv_must(["rm", "-rf", $dir]) end
-mkdir($dir)
-copy($here .. "/sting.wav", $dir .. "/sting.wav")
+copy($here .. "/sting.wav", $work .. "/sting.wav")
 $segs = []
 $audio = []
-$k = 0
 $at = 0
 for $n in slice($a, 2)
-  $frames = sort(glob($work .. "/frames-" .. $n .. "/*.png"))
-  if len($frames) == 0 then raise("NO_FRAMES", "run: mix card.mix card " .. $n) end
-  push($audio, {path: "sting.wav", at_s: $at / 30, from_s: 0, to_s: len($frames) / 30, fade_in_s: 0, fade_out_s: 0})
-  for $f in $frames
-    -- av wants paths inside the timeline folder: hard-link each frame in
-    $name = fmt("c%02d_%05d.png", $k, $at)
-    run_argv_must(["ln", $f, $dir .. "/" .. $name])
-    push($segs, {still: $name, at_s: $at / 30, duration_s: 1 / 30})
-    $at = $at + 1
-  end
-  $k = $k + 1
+  $count = len(glob($work .. "/frames-" .. $n .. "/*.png"))
+  if $count == 0 then raise("NO_FRAMES", "run: mix card.mix card " .. $n) end
+  push($segs, {frames: "frames-" .. $n, at_s: $at / 30, duration_s: $count / 30})
+  push($audio, {path: "sting.wav", at_s: $at / 30, from_s: 0, to_s: $count / 30, fade_in_s: 0, fade_out_s: 0})
+  $at = $at + $count
 end
 $t = {
   version: 1, duration_s: $at / 30,
-  encode: {speed: 10, qp: 160, tile_cols: 4, tile_rows: 4, threads: 8, chunks: 1, keyint_s: 2},
+  encode: {speed: 10, qp: 100, tile_cols: 4, tile_rows: 4, threads: 8, chunks: 1, keyint_s: 2},
   video: {width: 3840, height: 2160, fps: 30, segments: $segs, crossfades: [], fade_in_s: 0, fade_out_s: 0},
   audio: {sample_rate: 48000, channels: 2, master: {integrated_lufs: -14, true_peak_dbtp: -1}, sources: $audio}
 }
-write_file($dir .. "/timeline.json", json_encode($t, true))
-if is_file($out) then remove($out) end
+write_file($work .. "/reel.json", json_encode($t, true))
+if is_file($out) then remove($out) end   -- av refuses to overwrite
 $t0 = monotonic()
-$r = run_argv([which("av") ?? "/opt/mix/bin/av", "render", $dir .. "/timeline.json", "--out", $out, "--cpu", trim(run_argv_must(["nproc"])), "--mem", "14G"], {timeout: 3600})
+$r = run_argv([which("av") ?? "/opt/mix/bin/av", "render", $work .. "/reel.json", "--out", $out, "--cpu", trim(run_argv_must(["nproc"])), "--mem", "12G"], {timeout: 3600})
 if not $r.ok then raise("ENCODE", $r.stderr) end
 $rec = json_parse(trim($r.stdout))
-print(fmt("reel: %d frames, %.1f s, encoded in %.1f s, %d bytes -> %s", $at, $at / 30, monotonic() - $t0, $rec.bytes, $out))
+print(fmt("reel: %d frames, %.1f s, encoded in %.1f s, %d keyframes, %d bytes -> %s", $at, $at / 30, monotonic() - $t0, $rec.keyframes, $rec.bytes, $out))

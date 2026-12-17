@@ -1,6 +1,6 @@
 -- SPDX-FileCopyrightText: 2026 Mark Constable <mc@mixviu.ai>
 -- SPDX-License-Identifier: MIT OR Apache-2.0
--- version: 0.1.0
+-- version: 0.2.0
 -- Lemnos spike 004: a changelog title card from data.
 --   mix card.mix build             build the Card comp over MCP, expose its text
 --                                  as Essential Graphics controls, export
@@ -10,7 +10,7 @@
 --   mix card.mix frames V DIR      render the template with values V as PNGs
 --   mix card.mix card N [WORK]     all of it for PR #N: values, PNG frames,
 --                                  then MixViu's `av` encodes them with
---                                  sting.wav (AV1 + Opus WebM, qp 160) into
+--                                  sting.wav (AV1 + Opus WebM, qp 100) into
 --                                  WORK/card-N.webm (WORK defaults to ./work)
 -- Needs effectcraft-cli, gh (for values), and mix + av from a MixViu install;
 -- build needs sting.wav (mix sting.mix) and mcp_drive.mix next to this file.
@@ -116,10 +116,20 @@ if $mode == "card" then
   $fr = run_argv([$cli, "--gpu", "render", "--template", $here .. "/card.ectemplate", "--values", $work .. "/values-" .. $n .. ".json", "--out", $fdir .. "/f.png", "--format", "png"], {timeout: 3600})
   if not $fr.ok then raise("FRAMES", $fr.stderr) end
   $t2 = monotonic()
-  run_argv_must([$mix, $here .. "/av_timeline.mix", $fdir, "timeline.json", "--wav", $here .. "/sting.wav", "--qp", "160"], {timeout: 120})
   $out = $work .. "/card-" .. $n .. ".webm"
+  $cpu = trim(run_argv_must(["nproc"]))
+  -- One frames segment, coded with prediction between frames (qp 100).
+  run_argv_must([$mix, $here .. "/av_timeline.mix", $fdir, "timeline-" .. $n .. ".json", "--wav", $here .. "/sting.wav", "--qp", "100"], {timeout: 120})
   if is_file($out) then remove($out) end   -- av refuses to overwrite
-  $er = run_argv([$av, "render", $fdir .. "/timeline.json", "--out", $out, "--cpu", trim(run_argv_must(["nproc"])), "--mem", "12G"], {timeout: 3600})
+  $er = run_argv([$av, "render", $work .. "/timeline-" .. $n .. ".json", "--out", $out, "--cpu", $cpu, "--mem", "12G"], {timeout: 3600})
+  if not $er.ok and contains($er.stderr ?? "", "unknown field") then
+    -- An av without frames segments: one still per frame, every frame a
+    -- keyframe, so qp 160 to keep the size down (about 4x larger anyway).
+    print("this av has no frames segments; encoding the frames as stills")
+    run_argv_must([$mix, $here .. "/av_timeline.mix", $fdir, "timeline.json", "--wav", $here .. "/sting.wav", "--qp", "160", "--stills"], {timeout: 120})
+    if is_file($out) then remove($out) end
+    $er = run_argv([$av, "render", $fdir .. "/timeline.json", "--out", $out, "--cpu", $cpu, "--mem", "12G"], {timeout: 3600})
+  end
   if not $er.ok then raise("ENCODE", $er.stderr) end
   $t3 = monotonic()
   $rec = json_parse(trim($er.stdout))
