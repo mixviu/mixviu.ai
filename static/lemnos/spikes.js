@@ -1,13 +1,14 @@
-// Lemnos: the feed (/lemnos/) and the spike viewer (/lemnos/spike/#ID).
-// Everything comes from feed.json, newest entry first. To publish a spike,
-// upload its video to media/ (deploy-media.mix), its poster to posters/, and
-// add one entry at the top. Strict CSP: no inline script or style; per-element
-// timing goes through CSS custom properties.
+// Lemnos: the feed (/lemnos/) and the static spike pages (/lemnos/spikes/<id>/).
+// The feed comes from feed.json, newest entry first. To publish a spike: put
+// its AV1/Opus WebM at media/lemnos/spikes/<id>/video.webm (deploy.mix uploads
+// it), its poster at static/lemnos/spikes/<id>/poster.jpg, and add one entry at
+// the top of feed.json; lemnos.mix writes the spike's page at build time.
+// Strict CSP: no inline script or style; per-element timing goes through CSS
+// custom properties.
 (function () {
   "use strict";
   var doc = document, body = doc.body;
   var viewer = body.classList.contains("viewer");
-  var base = viewer ? "../" : "";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var NS = "http://www.w3.org/2000/svg";
 
@@ -94,7 +95,7 @@
 
   // ---------------------------------------------------------- data
   function load(done) {
-    fetch(base + "feed.json", { cache: "no-cache" })
+    fetch("feed.json", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) {
         var list = (j.entries || []).slice();
@@ -128,13 +129,14 @@
     requestAnimationFrame(step);
   }
   var KIND = { spike: "Spike", report: "Report", note: "Note", image: "Image", other: "Asset" };
-  function href(e) { return e.kind === "spike" ? "spike/#" + encodeURIComponent(e.id) : e.link; }
+  function href(e) { return e.kind === "spike" ? "spikes/" + encodeURIComponent(e.id) + "/" : e.link; }
+  function posterSrc(e) { return e.kind === "spike" ? "spikes/" + encodeURIComponent(e.id) + "/" + e.poster : e.poster; }
   function thumb(e) {
     var a = el("a", "shot");
     a.href = href(e); a.tabIndex = -1; a.setAttribute("aria-hidden", "true");
     if (e.poster) {
       var img = el("img");
-      img.src = base + e.poster; img.alt = ""; img.loading = "lazy"; img.width = 1280; img.height = 720;
+      img.src = posterSrc(e); img.alt = ""; img.loading = "lazy"; img.width = 1280; img.height = 720;
       a.appendChild(img);
     } else {
       a.classList.add("tile");
@@ -198,81 +200,16 @@
     $$(".reveal").forEach(function (e) { io.observe(e); });
   }
 
-  // ---------------------------------------------------------- viewer
-  function table(rows) {
-    var t = el("table");
-    (rows || []).forEach(function (r) {
-      var tr = el("tr");
-      tr.appendChild(el("th", null, r[0]));
-      tr.appendChild(el("td", null, r[1]));
-      t.appendChild(tr);
-    });
-    return t;
-  }
-  function panel(title, child) {
-    var p = el("section", "panel");
-    p.appendChild(el("h2", null, title));
-    p.appendChild(child);
-    return p;
-  }
-  function list(items) {
-    var u = el("ul");
-    (items || []).forEach(function (x) { u.appendChild(el("li", null, x)); });
-    return u;
-  }
-  function show(all) {
-    var id = decodeURIComponent(location.hash.replace(/^#/, ""));
-    var i = all.length - 1; // no or unknown id: the newest spike
-    all.forEach(function (s, k) { if (s.id === id) i = k; });
-    var s = all[i], main = $("#spike");
-    if (!s) { main.textContent = "No spikes yet."; return; }
-    doc.title = "Lemnos spike #" + pad(s.n) + ": " + s.title;
-    main.textContent = "";
-    var h = el("div", "vhead");
-    h.appendChild(el("h1", null, s.title));
-    h.appendChild(verdict(s.verdict));
-    h.appendChild(el("span", "muted small", s.date + " · " + s.engine));
-    main.appendChild(h);
-    var pl = el("div", "player");
-    var v = el("video");
-    v.controls = true; v.preload = "metadata"; v.playsInline = true;
-    v.poster = base + s.poster;
-    var src = el("source"); src.src = base + s.video; src.type = "video/mp4";
-    v.appendChild(src);
-    pl.appendChild(v);
-    main.appendChild(pl);
-    var cols = el("div", "cols");
-    var left = el("div"), right = el("div");
-    var q = el("div");
-    q.appendChild(el("p", null, s.question));
-    q.appendChild(el("p", "muted", s.summary));
-    left.appendChild(panel("The question", q));
-    left.appendChild(panel("Notes", list(s.notes)));
-    if (s.credits && s.credits.length) left.appendChild(panel("Credits", list(s.credits)));
-    right.appendChild(panel("The file", table(s.specs)));
-    right.appendChild(panel("What it cost", table(s.measures)));
-    var dl = el("a", "btn dl", "Download the video");
-    dl.href = base + s.video; dl.setAttribute("download", "");
-    right.appendChild(dl);
-    cols.appendChild(left); cols.appendChild(right);
-    main.appendChild(cols);
-    var prev = $("#prev"), next = $("#next");
-    prev.href = i > 0 ? "#" + encodeURIComponent(all[i - 1].id) : "#";
-    next.href = i < all.length - 1 ? "#" + encodeURIComponent(all[i + 1].id) : "#";
-    prev.classList.toggle("off", i === 0);
-    next.classList.toggle("off", i === all.length - 1);
-    $("#count").textContent = s.n + " / " + all.length;
-    window.scrollTo(0, 0);
-  }
-  function viewerPage(all) {
-    show(all);
-    window.addEventListener("hashchange", function () { show(all); });
+  // ---------------------------------------------------------- spike pages
+  // Spike pages are static (lemnos.mix writes /lemnos/spikes/<id>/index.html);
+  // here only arrow keys step to the previous and next spike.
+  if (viewer) {
     doc.addEventListener("keydown", function (e) {
       if (e.target && /input|textarea|video/i.test(e.target.tagName)) return;
-      if (e.key === "ArrowRight") { $("#next").click(); }
-      if (e.key === "ArrowLeft") { $("#prev").click(); }
+      var a = e.key === "ArrowRight" ? $("#next") : e.key === "ArrowLeft" ? $("#prev") : null;
+      if (a && a.href) location.href = a.href;
     });
+  } else {
+    load(home);
   }
-
-  load(viewer ? function (l) { viewerPage(l.filter(function (e) { return e.kind === "spike"; }).reverse()); } : home);
 })();

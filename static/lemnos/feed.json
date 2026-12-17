@@ -1,5 +1,5 @@
 {
-  "about": "The Lemnos feed. Newest entry FIRST. kind: spike (a video lab test, opens in spike/), report, note, image or other (link opens as given). log rows are [tag, text] with tag one of added, changed, measured, found, fixed, next.",
+  "about": "The Lemnos feed, newest entry FIRST. kind: spike, report, note, image or other. A spike lives in its own folder, /lemnos/spikes/<id>/: lemnos.mix generates its index.html; poster.jpg is in git under static/lemnos/spikes/<id>/; video is AV1/Opus WebM only (a native, open format: no H.264), uploaded from media/lemnos/spikes/<id>/ by deploy.mix. A spike's poster and video paths are relative to its folder. Other kinds give link (and optional poster) relative to /lemnos/. log rows are [tag, text], tag one of added, changed, measured, found, fixed, next.",
   "entries": [
     {
       "id": "001-effectcraft-fox",
@@ -11,30 +11,32 @@
       "question": "Can a Mix script build and render a 4K shot in a third-party compositor over MCP, with no engine code of our own?",
       "summary": "One Mix script sends 22 MCP calls: a 4K comp, a ground plane, a cool fill and a warm forge spot that casts shadows, a skinned glTF character playing its walk clip, a camera on an eased dolly and arc, and a caption that fades in and out. Then it saves, previews and renders.",
       "log": [
-        ["added", "10 s of 3840 × 2160 at 30 fps, H.264, rendered with no ffmpeg."],
-        ["measured", "Build and preview in about 1 s; the full render took 194 s (1.5 frames a second) on the CPU."],
+        ["added", "10 s of 3840 × 2160 at 30 fps as AV1 WebM, rendered with no ffmpeg."],
+        ["measured", "Build and preview in about 1 s for all 22 calls."],
         ["found", "A skinned glTF clip plays frame by frame, and eased camera keyframes land exactly on their path."],
-        ["next", "Get the GPU renderer working, then try a cyclops of our own instead of the sample fox."]
+        ["fixed", "GPU rendering on the test desk (it had no Radeon Vulkan driver): the H.264 render went from 194 s to 38 s."],
+        ["next", "Try a cyclops of our own instead of the sample fox."]
       ],
-      "video": "media/001-effectcraft-fox.mp4",
-      "poster": "posters/001-effectcraft-fox.jpg",
+      "video": "video.webm",
+      "poster": "poster.jpg",
       "specs": [
         ["Resolution", "3840 × 2160"],
         ["Frame rate", "30 fps, 300 frames"],
         ["Length", "10 s"],
-        ["Video", "H.264 High, 15 Mbit/s, no ffmpeg"],
-        ["File", "18.7 MB"]
+        ["Video", "AV1 Main in WebM, 10 Mbit/s, no ffmpeg (this shot has no sound)"],
+        ["File", "12.5 MB"]
       ],
       "measures": [
         ["Build and preview", "about 1 s for all 22 calls"],
-        ["Render", "194 s, 1.5 frames a second"],
-        ["Encode", "23 s of the render"],
-        ["Renderer", "software (CPU): Vulkan was not available on the test desk"]
+        ["Render, GPU (AV1 WebM)", "173 s: the GPU renders the frames in 45 s; the software AV1 encoder takes the rest"],
+        ["Render, GPU (H.264, for comparison)", "38 s, 8 frames a second"],
+        ["Render, CPU (H.264)", "194 s, 1.5 frames a second"],
+        ["GPU vs CPU per 4K frame", "147 ms vs 796 ms (5.4×), identical pixels"]
       ],
       "notes": [
         "The skinned clip really plays: the legs move through the walk cycle from frame to frame, not just the camera.",
         "Keyframes need the property's stopwatch on first; the MCP add_keyframe tool does that for you.",
-        "At 1.5 frames a second a three-minute 4K episode renders in about an hour: fine overnight, slow for trying ideas. Previews stay instant.",
+        "The video is AV1 only: open, royalty-free and native in current browsers, with no extra codecs.",
         "No live loop, so this route suits the film, not the interactive lesson."
       ],
       "credits": [
