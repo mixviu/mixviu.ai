@@ -1,0 +1,202 @@
+-- SPDX-FileCopyrightText: 2026 Mark Constable <mc@mixviu.ai>
+-- SPDX-License-Identifier: MIT OR Apache-2.0
+-- version: 0.2.0
+-- Lemnos spike 002: the forge wakes. The MixViu mascot (Alien Cyclops, from
+-- share/brand/logos/alien-cyclops.svg) as an extruded, bevelled 3D ring with a
+-- glowing eye, in a forge lit by a flickering hearth, with rising embers, fog,
+-- glow, a vignette and a slow push-in with depth of field.
+--   mix shot.mix preview   build, save, contact sheet
+--   mix shot.mix render    the same, then render 10 s of 3840x2160 30 fps AV1 WebM
+$here = dirname(realpath(script_path()))
+$a = args()
+$mode = len($a) > 0 ? $a[0] : "preview"
+-- EffectCraft's CLI: $EFFECTCRAFT_CLI if set, else effectcraft-cli on PATH
+-- (install: mix tools/install.mix --extra effectcraft --yes, in the MixViu repo).
+$cli = env("EFFECTCRAFT_CLI")
+if $cli == "" then $cli = which("effectcraft-cli") ?? "" end
+if $cli == "" then raise("NO_EFFECTCRAFT", "effectcraft-cli not found: set EFFECTCRAFT_CLI or put it on PATH") end
+$C = "Shot"
+
+fn cmd($id, $params)
+  return {tool: "command_run", args: {id: $id, params: $params}}
+end
+fn prop($layer, $path, $value)
+  return {tool: "set_property", args: {comp: "Shot", layer: $layer, path: $path, value: $value}}
+end
+fn kf($layer, $path, $ks)
+  return {tool: "add_keyframe", args: {comp: "Shot", layer: $layer, path: $path, keys: $ks, interpolation: "bezier"}}
+end
+fn expr($layer, $path, $e)
+  return cmd("prop.setExpression", {layer: $layer, path: $path, expression: $e})
+end
+fn ease($layer, $path, $t, $side)
+  return cmd("keys.setEase", {layer: $layer, path: $path, time: $t, side: $side, influence: 75})
+end
+fn dist($p, $q)
+  return sqrt(pow($p[0] - $q[0], 2) + pow($p[1] - $q[1], 2) + pow($p[2] - $q[2], 2))
+end
+
+-- The mascot ring: the brand SVG's ring path (the eye is a lit sphere, so it
+-- can glow; the 4 px black outline is for flat icons and is left out in 3D).
+$ring = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path d=\"M320 382.76A142 142 0 1 0 192 382.76\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"68\" stroke-linecap=\"round\"/></svg>"
+$S = 2.6                       -- mascot scale: ring about 920 px across
+$M = [1920, 1060, 0]           -- mascot centre (ring centre = eye)
+$floor = $M[1] + 161 * $S + 6  -- the ring's lowest point rests on the floor
+
+$cam0 = [1150, 1180, -4600]
+$cam1 = [2350, 1000, -1900]
+$poi0 = [1920, 1120, 0]
+$poi1 = [1920, 1060, 0]
+
+$steps = [
+  {tool: "open_project", args: {new: true}},
+  cmd("comp.new", {name: $C, width: 3840, height: 2160, frameRate: 30, duration: 10, background: "#0a0706", renderer: "advanced3D"}),
+
+  -- the set: stone floor, back wall, hearth, anvil
+  cmd("layer.new3dPrimitive", {kind: "plane", name: "Floor", width: 16000, height: 16000, position: [1920, $floor, 2000], baseColor: "#3a2a20", roughness: 92}),
+  prop("Floor", "transform/rotationX", 90),
+  cmd("material.set", {layers: ["Floor"], acceptsShadows: "on"}),
+  cmd("layer.new3dPrimitive", {kind: "plane", name: "Wall", width: 16000, height: 7000, position: [1920, $floor - 3500, 2600], baseColor: "#24190f", roughness: 100}),
+  cmd("layer.new3dPrimitive", {kind: "cube", name: "Hearth", width: 1300, height: 900, depth: 700, position: [250, $floor - 450, 1500], baseColor: "#2c2018", roughness: 90}),
+  cmd("layer.new3dPrimitive", {kind: "cube", name: "Fire", width: 760, height: 380, depth: 40, position: [250, $floor - 300, 1130], baseColor: "#ff7a1a", emissive: "#ff6a10"}),
+  cmd("layer.new3dPrimitive", {kind: "cube", name: "AnvilBase", width: 300, height: 380, depth: 260, position: [3250, $floor - 190, 600], baseColor: "#1e1e22", metallic: 85, roughness: 45}),
+  cmd("layer.new3dPrimitive", {kind: "cube", name: "AnvilTop", width: 760, height: 150, depth: 300, position: [3250, $floor - 455, 600], baseColor: "#2a2a30", metallic: 90, roughness: 32}),
+  cmd("material.set", {layers: ["Hearth", "AnvilBase", "AnvilTop"], castsShadows: "on", acceptsShadows: "on"}),
+
+  -- the mascot: extruded, bevelled ring and an emissive eye that wakes at 2.5 s
+  cmd("edit.pasteSvg", {svg: $ring, name: "Ring", comp: $C}),
+  cmd("layer.setSwitch", {layers: ["Ring"], switch: "threeD", value: true}),
+  prop("Ring", "transform/position", $M),
+  prop("Ring", "transform/scale", [$S * 100, $S * 100, $S * 100]),
+  prop("Ring", "geometryOptions/extrusionDepth", 40),
+  prop("Ring", "geometryOptions/bevelStyle", 2),
+  prop("Ring", "geometryOptions/bevelDepth", 6),
+  cmd("material.set", {layers: ["Ring"], castsShadows: "on"}),
+  prop("Ring", "materialOptions/specularIntensity", 80),
+  prop("Ring", "materialOptions/specularShininess", 40),
+  cmd("layer.new3dPrimitive", {kind: "sphere", name: "Eye", radius: 46 * $S, position: [$M[0], $M[1], $M[2] - 20], baseColor: "#200000", emissive: "#120000", roughness: 25}),
+  kf("Eye", "materialOptions/emissive", [{time: 2.4, value: [0.07, 0, 0, 1]}, {time: 3.4, value: [1, 0, 0, 1]}]),
+  kf("Eye", "materialOptions/baseColor", [{time: 2.4, value: [0.12, 0, 0, 1]}, {time: 3.4, value: [1, 0, 0, 1]}]),
+
+  -- light: cool ambient, flickering hearth (wiggle), red eye light that wakes
+  cmd("layer.newLight", {kind: "Ambient", name: "Fill", color: "#56657a", intensity: 22}),
+  cmd("layer.newLight", {kind: "Point", name: "HearthLight", color: "#ff8a3a", intensity: 150, position: [500, $floor - 520, 950], castsShadows: true, shadowDarkness: 75, shadowDiffusion: 60}),
+  expr("HearthLight", "lightOptions/intensity", "wiggle(6, 28)"),
+  cmd("layer.newLight", {kind: "Point", name: "EyeLight", color: "#ff1a10", intensity: 0, position: [$M[0], $M[1], $M[2] - 260]}),
+  prop("EyeLight", "lightOptions/falloff", 1),
+  prop("EyeLight", "lightOptions/radius", 250),
+  prop("EyeLight", "lightOptions/falloffDistance", 900),
+  kf("EyeLight", "lightOptions/intensity", [{time: 2.4, value: 0}, {time: 3.4, value: 28}]),
+  cmd("layer.newLight", {kind: "Spot", name: "Key", color: "#fff1e0", intensity: 48, coneAngle: 40, coneFeather: 90, position: [$M[0] - 1400, $M[1] - 1500, $M[2] - 2600], poi: [$M[0], $M[1], $M[2]], castsShadows: true, shadowDarkness: 60, shadowDiffusion: 80}),
+  cmd("layer.newLight", {kind: "Spot", name: "Rim", color: "#9fb4d6", intensity: 60, coneAngle: 60, coneFeather: 80, position: [3600, $floor - 2400, 1800], poi: [$M[0], $M[1], $M[2]]}),
+
+  -- the camera: eased push-in, depth of field held on the mascot
+  cmd("layer.newCamera", {name: "Cam", type: "twoNode", preset: "35mm", position: $cam0, poi: $poi0}),
+  kf("Cam", "transform/position", [{time: 0, value: $cam0}, {time: 10, value: $cam1}]),
+  kf("Cam", "transform/poi", [{time: 0, value: $poi0}, {time: 10, value: $poi1}]),
+  ease("Cam", "transform/position", 0, "out"),
+  ease("Cam", "transform/position", 10, "in"),
+  ease("Cam", "transform/poi", 0, "out"),
+  ease("Cam", "transform/poi", 10, "in"),
+  prop("Cam", "cameraOptions/dof", true),
+  kf("Cam", "cameraOptions/focusDistance", [{time: 0, value: dist($cam0, $M)}, {time: 10, value: dist($cam1, $M)}]),
+  prop("Cam", "cameraOptions/aperture", 70),
+  prop("Cam", "cameraOptions/irisShape", 8),
+  prop("Cam", "cameraOptions/irisRoundness", 100),
+
+  -- embers: a 3D particle emitter on a 2D solid, added light
+  cmd("layer.newSolid", {name: "Embers", color: "#000000", width: 4000, height: 4000}),
+  cmd("layer.setSwitch", {layers: ["Embers"], switch: "threeD", value: true}),
+  prop("Embers", "transform/position", [300, $floor - 1100, 1050]),
+  prop("Embers", "transform/scale", [65, 65, 65]),
+  cmd("material.set", {layers: ["Embers"], acceptsLights: false, acceptsShadows: "off"}),
+  prop("Embers", "effects/#1/birthRate", 0),
+  prop("Embers", "transform/opacity", 100),
+  -- atmosphere on top: fog by depth, glow, vignette
+  cmd("layer.newAdjustment", {name: "Atmos"}),
+  cmd("effect.apply", {effect: "Fog 3D", layers: ["Atmos"]}),
+  cmd("effect.apply", {effect: "Glow", layers: ["Atmos"]}),
+  cmd("effect.apply", {effect: "Vignette", layers: ["Atmos"]}),
+  prop("Atmos", "effects/#1/fogColor", [0.16, 0.1, 0.07, 1]),
+  prop("Atmos", "effects/#1/fogStartDepth", 2500),
+  prop("Atmos", "effects/#1/fogEndDepth", 9000),
+  prop("Atmos", "effects/#1/fogOpacity", 55),
+  prop("Atmos", "effects/#2/threshold", 78),
+  prop("Atmos", "effects/#2/radius", 70),
+  prop("Atmos", "effects/#2/intensity", 1.1),
+  prop("Atmos", "effects/#3/amount", 45),
+
+  -- caption
+  cmd("layer.newText", {text: "The forge wakes.", name: "Caption", position: [1920, 1980], size: 104, fill: "#f2b640", justify: "center"}),
+  kf("Caption", "transform/opacity", [{time: 4.2, value: 0}, {time: 5, value: 100}, {time: 8.8, value: 100}, {time: 9.5, value: 0}]),
+
+  {tool: "command_run", args: {id: "expr.errors", params: {comp: $C, time: 5}}},
+  {tool: "save_project", args: {path: $here .. "/spike.ecproj"}},
+  {tool: "render_preview", args: {comp: $C, times: [3, 9.5], columns: 2, max_side: 1600, labels: true}}
+]
+
+-- embers: replace the placeholder birthRate step with the emitter and its settings
+$em = [
+  cmd("effect.apply", {effect: "Particle Emitter 3D", layers: ["Embers"]}),
+  prop("Embers", "effects/#1/birthRate", 1.6),
+  prop("Embers", "effects/#1/longevity", 3.2),
+  prop("Embers", "effects/#1/producer/producerX", 0),
+  prop("Embers", "effects/#1/producer/producerY", 0.28),
+  prop("Embers", "effects/#1/producer/radiusX", 0.2),
+  prop("Embers", "effects/#1/producer/radiusY", 0.02),
+  prop("Embers", "effects/#1/producer/radiusZ", 0.1),
+  prop("Embers", "effects/#1/physics/animation", 1),
+  prop("Embers", "effects/#1/physics/velocity", 0.35),
+  prop("Embers", "effects/#1/physics/gravity", -0.08),
+  prop("Embers", "effects/#1/physics/resistance", 1.5),
+  prop("Embers", "effects/#1/physics/extraAngle", 50),
+  prop("Embers", "effects/#1/particle/particleType", 1),
+  prop("Embers", "effects/#1/particle/birthSize", 0.03),
+  prop("Embers", "effects/#1/particle/deathSize", 0.008),
+  prop("Embers", "effects/#1/particle/sizeVariation", 60),
+  prop("Embers", "effects/#1/particle/maxOpacity", 90),
+  prop("Embers", "effects/#1/particle/birthColor", [1, 0.82, 0.42, 1]),
+  prop("Embers", "effects/#1/particle/deathColor", [1, 0.2, 0, 1]),
+  prop("Embers", "effects/#1/particle/transferMode", 2),
+  prop("Embers", "effects/#1/extras/randomSeed", 17)
+]
+$out = []
+for $s in $steps
+  if $s.tool == "set_property" and $s.args.layer == "Embers" and $s.args.path == "effects/#1/birthRate" then
+    $out = concat($out, $em)
+  else
+    push($out, $s)
+  end
+end
+$steps = $out
+
+
+$plan = {argv: [$cli, "--gpu", "mcp", "--automation-read-root", $here, "--automation-write-root", $here], cwd: $here, steps: $steps}
+write_file($here .. "/plan-" .. $mode .. ".json", json_encode($plan))
+$t0 = time()
+$r = run_argv(["/opt/mix/bin/mix", $here .. "/mcp_drive.mix", $here .. "/plan-" .. $mode .. ".json", $here .. "/run-" .. $mode .. ".jsonl"], {timeout: 1800})
+print(trim($r.stdout))
+print("elapsed " .. to_string(time() - $t0) .. " s")
+for $l in lines(read_file($here .. "/run-" .. $mode .. ".jsonl"))
+  $m = json_parse($l)
+  if $m.dir == "<-" and type($m.msg) == "map" and type($m.msg.result ?? nil) == "map" and has_key($m.msg.result, "content") then
+    for $c in $m.msg.result.content
+      $err = $m.msg.result.isError ?? false
+      if $c.type == "text" then
+        if $err or $m.msg.id >= len($steps) - 3 then print(($err ? "ERR " : "ok  ") .. $m.msg.id .. ": " .. substr(replace($c.text, "\n", " "), 0, 300)) end
+      else
+        print("img " .. $m.msg.id .. ": " .. ($c.saved ?? "?"))
+      end
+    end
+  end
+end
+
+-- Render through the CLI, not the render queue: the queue ignores the WebM
+-- codec (it gives VP9), and mcp_drive.mix times a step out at 600 s.
+if $mode == "render" then
+  $t1 = time()
+  $rr = run_argv([$cli, "--project", $here .. "/spike.ecproj", "--gpu", "render", "--comp", "Shot", "--out", $here .. "/video.webm", "--format", "webm", "--webm-codec", "av1", "--bitrate", "10000", "--audio", "off"], {timeout: 3600})
+  print("render rc=" .. $rr.exit_code .. " in " .. to_string(time() - $t1) .. " s")
+  print(rtrim($rr.stdout))
+  print(rtrim($rr.stderr))
+end

@@ -1,5 +1,5 @@
 #!/opt/mix/bin/mix
--- version: 1.2.0
+-- version: 1.3.0
 -- Build and publish the site.
 --   mix deploy.mix
 -- Reads ./deploy.conf.mix (not in git; copy deploy.conf.example.mix). The
@@ -39,19 +39,23 @@ if is_dir($root .. "/media/lemnos") then
 end
 
 -- Smoke test: every page must answer 200 from the live site.
-for $p in ["/", "/how/", "/mix/", "/history/", "/faq/", "/ai/", "/privacy/", "/md/site.css", "/ai.txt", "/mix/README.md", "/mix/gotchas.md", "/mix/syntax.md", "/release-key/", "/lemnos/", "/lemnos/report/", "/lemnos/feed.json"]
+for $p in ["/", "/how/", "/mix/", "/history/", "/faq/", "/ai/", "/privacy/", "/md/site.css", "/ai.txt", "/mix/README.md", "/mix/gotchas.md", "/mix/syntax.md", "/release-key/", "/lemnos/", "/lemnos/report/", "/lemnos/feed.json", "/lemnos/ai.txt"]
   $c = run_argv(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", $conf.url .. $p], {timeout: 20})
   print(trim($c.stdout) .. " " .. $conf.url .. $p)
   if trim($c.stdout) != "200" then raise("SMOKE_FAILED", $p .. " answered " .. trim($c.stdout)) end
 end
 
--- Every spike page, poster and video the Lemnos feed names must be live
+-- Every spike page, poster, video, ai.txt and listed file must be live
 -- (HEAD requests, so nothing large is downloaded).
 $feed = json_parse(read_file($root .. "/static/lemnos/feed.json"))
 for $e in $feed.entries
   if $e.kind == "spike" then
     $d = $conf.url .. "/lemnos/spikes/" .. $e.id .. "/"
-    for $u in [$d, $d .. $e.poster, $d .. $e.video]
+    $urls = [$d, $d .. $e.poster, $d .. $e.video, $d .. "ai.txt"]
+    for $f in ($e.files ?? [])
+      push($urls, $d .. $f[0])
+    end
+    for $u in $urls
       $c = run_argv(["curl", "-s", "-I", "-o", "/dev/null", "-w", "%{http_code}", $u], {timeout: 20})
       print(trim($c.stdout) .. " " .. $u)
       if trim($c.stdout) != "200" then raise("SMOKE_FAILED", $u .. " answered " .. trim($c.stdout) .. " (a video is uploaded from a host that has media/lemnos/)") end

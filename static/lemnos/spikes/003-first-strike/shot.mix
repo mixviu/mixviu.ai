@@ -1,0 +1,231 @@
+-- SPDX-FileCopyrightText: 2026 Mark Constable <mc@mixviu.ai>
+-- SPDX-License-Identifier: MIT OR Apache-2.0
+-- version: 0.2.0
+-- Lemnos spike 003: the first strike. Sound in the WebM, and sound driving the
+-- picture. sound.mix synthesises the forge and the strikes; this script puts
+-- the WAV on an audio layer with Reverb and Parametric EQ, converts it to
+-- amplitude keyframes, and drives the impact flash, the eye light and a small
+-- camera shake from it with expressions. The hammer lands on the same strike
+-- times (strikes.json). Rendered as AV1 + Opus WebM.
+--   mix shot.mix preview | render
+$here = dirname(realpath(script_path()))
+$a = args()
+$mode = len($a) > 0 ? $a[0] : "preview"
+-- EffectCraft's CLI: $EFFECTCRAFT_CLI if set, else effectcraft-cli on PATH
+-- (install: mix tools/install.mix --extra effectcraft --yes, in the MixViu repo).
+$cli = env("EFFECTCRAFT_CLI")
+if $cli == "" then $cli = which("effectcraft-cli") ?? "" end
+if $cli == "" then raise("NO_EFFECTCRAFT", "effectcraft-cli not found: set EFFECTCRAFT_CLI or put it on PATH") end
+$C = "Shot"
+$st = json_parse(read_file($here .. "/strikes.json"))
+$strikes = $st.strikes
+
+fn cmd($id, $params)
+  return {tool: "command_run", args: {id: $id, params: $params}}
+end
+fn prop($layer, $path, $value)
+  return {tool: "set_property", args: {comp: "Shot", layer: $layer, path: $path, value: $value}}
+end
+fn kf($layer, $path, $ks)
+  return {tool: "add_keyframe", args: {comp: "Shot", layer: $layer, path: $path, keys: $ks, interpolation: "bezier"}}
+end
+fn kfl($layer, $path, $ks)
+  return {tool: "add_keyframe", args: {comp: "Shot", layer: $layer, path: $path, keys: $ks, interpolation: "linear"}}
+end
+fn expr($layer, $path, $e)
+  return cmd("prop.setExpression", {layer: $layer, path: $path, expression: $e})
+end
+fn dist($p, $q)
+  return sqrt(pow($p[0] - $q[0], 2) + pow($p[1] - $q[1], 2) + pow($p[2] - $q[2], 2))
+end
+
+$ring = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path d=\"M320 382.76A142 142 0 1 0 192 382.76\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"68\" stroke-linecap=\"round\"/></svg>"
+$floor = 1500
+$S = 2.0
+$M = [1250, $floor - 161 * $S - 6, 900]         -- mascot, behind and left of the anvil
+$A = [2250, $floor, 300]                        -- anvil foot
+$hit = [$A[0] - 120, $A[1] - 530, $A[2]]        -- top face of the anvil, where the head lands
+$pivot = [$hit[0] + 760, $hit[1] - 110, $A[2]]  -- the hammer swings about this point
+$AMP = "thisComp.layer(\"Audio Amplitude\").effect(\"Both Channels\")(\"Slider\")"
+
+$cam0 = [600, 900, -2600]
+$cam1 = [1350, 820, -2250]
+$poi = [1850, 1080, 400]
+
+$steps = [
+  {tool: "open_project", args: {new: true}},
+  cmd("comp.new", {name: $C, width: 3840, height: 2160, frameRate: 30, duration: 8, background: "#0a0706", renderer: "advanced3D"}),
+
+  -- set
+  cmd("layer.new3dPrimitive", {kind: "plane", name: "Floor", width: 16000, height: 16000, position: [1920, $floor, 2000], baseColor: "#3a2a20", roughness: 92}),
+  prop("Floor", "transform/rotationX", 90),
+  cmd("layer.new3dPrimitive", {kind: "plane", name: "Wall", width: 16000, height: 7000, position: [1920, $floor - 3500, 2800], baseColor: "#24190f", roughness: 100}),
+  cmd("layer.new3dPrimitive", {kind: "cube", name: "Hearth", width: 1300, height: 900, depth: 700, position: [-300, $floor - 450, 1900], baseColor: "#2c2018", roughness: 90}),
+  cmd("layer.new3dPrimitive", {kind: "cube", name: "Fire", width: 760, height: 380, depth: 40, position: [-300, $floor - 300, 1530], baseColor: "#ff7a1a", emissive: "#ff6a10"}),
+  cmd("layer.new3dPrimitive", {kind: "cube", name: "AnvilBase", width: 300, height: 380, depth: 260, position: [$A[0], $floor - 190, $A[2]], baseColor: "#4a4a52", metallic: 35, roughness: 45}),
+  cmd("layer.new3dPrimitive", {kind: "cube", name: "AnvilTop", width: 760, height: 150, depth: 300, position: [$A[0], $floor - 455, $A[2]], baseColor: "#5a5a64", metallic: 40, roughness: 32}),
+  cmd("layer.new3dPrimitive", {kind: "cone", name: "AnvilHorn", radius: 75, height: 300, position: [$A[0] - 520, $floor - 470, $A[2]], baseColor: "#5a5a64", metallic: 40, roughness: 32}),
+  prop("AnvilHorn", "transform/rotation", 90),
+  cmd("material.set", {layers: ["Hearth", "AnvilBase", "AnvilTop", "AnvilHorn"], castsShadows: "on", acceptsShadows: "on"}),
+
+  -- the hammer: a pivot null with the handle and head parented to it
+  cmd("layer.newNull", {name: "Hammer"}),
+  cmd("layer.setSwitch", {layers: ["Hammer"], switch: "threeD", value: true}),
+  prop("Hammer", "transform/position", $pivot),
+  cmd("layer.new3dPrimitive", {kind: "cylinder", name: "Handle", radius: 24, height: 760, position: [($pivot[0] + $hit[0]) / 2, $pivot[1], $pivot[2]], baseColor: "#5a3a22", roughness: 70}),
+  prop("Handle", "transform/rotation", 90),
+  cmd("layer.new3dPrimitive", {kind: "cube", name: "Head", width: 150, height: 220, depth: 150, position: [$hit[0], $hit[1] - 110, $hit[2]], baseColor: "#55555e", metallic: 40, roughness: 35}),
+  cmd("material.set", {layers: ["Handle", "Head"], castsShadows: "on"}),
+  cmd("layer.setParent", {layers: ["Handle", "Head"], parent: "Hammer", compensate: true}),
+
+  -- the mascot, awake
+  cmd("edit.pasteSvg", {svg: $ring, name: "Ring", comp: $C}),
+  cmd("layer.setSwitch", {layers: ["Ring"], switch: "threeD", value: true}),
+  prop("Ring", "transform/position", $M),
+  prop("Ring", "transform/scale", [$S * 100, $S * 100, $S * 100]),
+  prop("Ring", "geometryOptions/extrusionDepth", 40),
+  prop("Ring", "geometryOptions/bevelStyle", 2),
+  prop("Ring", "geometryOptions/bevelDepth", 6),
+  cmd("material.set", {layers: ["Ring"], castsShadows: "on"}),
+  prop("Ring", "materialOptions/specularIntensity", 80),
+  prop("Ring", "materialOptions/specularShininess", 40),
+  cmd("layer.new3dPrimitive", {kind: "sphere", name: "Eye", radius: 46 * $S, position: [$M[0], $M[1], $M[2] - 20], baseColor: "#ff0000", emissive: "#ff0000", roughness: 25}),
+
+  -- sound: the WAV on an audio layer, with Reverb and EQ, then amplitude keyframes
+  cmd("file.import", {paths: [$here .. "/forge.wav"]}),
+  cmd("layer.addItem", {item: "forge.wav", time: 0}),
+  cmd("effect.apply", {effect: "Parametric EQ", layers: ["forge.wav"]}),
+  cmd("effect.apply", {effect: "Reverb", layers: ["forge.wav"]}),
+  prop("forge.wav", "effects/#1/band1Frequency", 120),
+  prop("forge.wav", "effects/#1/band1BoostCut", 3),
+  prop("forge.wav", "effects/#2/reverbTime", 140),
+  prop("forge.wav", "effects/#2/wetOut", 22),
+  prop("forge.wav", "effects/#2/dryOut", 85),
+  cmd("keys.audioToKeyframes", {comp: $C}),
+
+  -- light: ambient, hearth, key, and two audio-driven lights
+  cmd("layer.newLight", {kind: "Ambient", name: "Fill", color: "#56657a", intensity: 22}),
+  cmd("layer.newLight", {kind: "Point", name: "HearthLight", color: "#ff8a3a", intensity: 120, position: [100, $floor - 520, 1350], castsShadows: true, shadowDarkness: 70, shadowDiffusion: 60}),
+  expr("HearthLight", "lightOptions/intensity", "wiggle(6, 25)"),
+  cmd("layer.newLight", {kind: "Spot", name: "Key", color: "#fff1e0", intensity: 50, coneAngle: 50, coneFeather: 90, position: [700, $floor - 2000, -1600], poi: [1800, $floor - 400, 500], castsShadows: true, shadowDarkness: 60, shadowDiffusion: 80}),
+  cmd("layer.newLight", {kind: "Point", name: "Flash", color: "#ffd8a0", intensity: 0, position: [$hit[0], $hit[1] - 120, $hit[2] - 200]}),
+  prop("Flash", "lightOptions/falloff", 1),
+  prop("Flash", "lightOptions/radius", 300),
+  prop("Flash", "lightOptions/falloffDistance", 1600),
+  expr("Flash", "lightOptions/intensity", "a = " .. $AMP .. "; Math.max(0, (a - 6) * 22)"),
+  cmd("layer.newLight", {kind: "Point", name: "EyeLight", color: "#ff1a10", intensity: 20, position: [$M[0], $M[1], $M[2] - 220]}),
+  prop("EyeLight", "lightOptions/falloff", 1),
+  prop("EyeLight", "lightOptions/radius", 200),
+  prop("EyeLight", "lightOptions/falloffDistance", 800),
+  expr("EyeLight", "lightOptions/intensity", "a = " .. $AMP .. "; 18 + a * 2.2"),
+
+  -- camera: a slow drift, focused on the anvil, shaken by the sound
+  cmd("layer.newCamera", {name: "Cam", type: "twoNode", preset: "35mm", position: $cam0, poi: $poi}),
+  kf("Cam", "transform/position", [{time: 0, value: $cam0}, {time: 8, value: $cam1}]),
+  prop("Cam", "cameraOptions/dof", true),
+  prop("Cam", "cameraOptions/focusDistance", dist($cam0, $hit)),
+  prop("Cam", "cameraOptions/aperture", 45),
+  prop("Cam", "cameraOptions/irisShape", 8),
+  prop("Cam", "cameraOptions/irisRoundness", 100),
+  expr("Cam", "transform/position", "a = " .. $AMP .. "; value + [0, Math.max(0, a - 8) * 0.9 * Math.sin(time * 90), 0]"),
+
+  -- sparks: an explosive 3D emitter card at the point of impact
+  cmd("layer.newSolid", {name: "Sparks", color: "#000000", width: 3000, height: 3000}),
+  cmd("layer.setSwitch", {layers: ["Sparks"], switch: "threeD", value: true}),
+  prop("Sparks", "transform/position", [$hit[0], $hit[1] - 200, $hit[2] - 160]),
+  prop("Sparks", "transform/scale", [55, 55, 55]),
+  cmd("material.set", {layers: ["Sparks"], acceptsLights: false, acceptsShadows: "off"}),
+  cmd("effect.apply", {effect: "Particle Emitter 3D", layers: ["Sparks"]}),
+  prop("Sparks", "effects/#1/longevity", 0.7),
+  prop("Sparks", "effects/#1/producer/producerY", 0.07),
+  prop("Sparks", "effects/#1/producer/radiusX", 0.01),
+  prop("Sparks", "effects/#1/producer/radiusY", 0.005),
+  prop("Sparks", "effects/#1/producer/radiusZ", 0.01),
+  prop("Sparks", "effects/#1/physics/animation", 0),
+  prop("Sparks", "effects/#1/physics/velocity", 2.2),
+  prop("Sparks", "effects/#1/physics/gravity", 1.6),
+  prop("Sparks", "effects/#1/particle/particleType", 0),
+  prop("Sparks", "effects/#1/particle/birthSize", 0.05),
+  prop("Sparks", "effects/#1/particle/deathSize", 0.02),
+  prop("Sparks", "effects/#1/particle/maxOpacity", 100),
+  prop("Sparks", "effects/#1/particle/birthColor", [1, 0.78, 0.3, 1]),
+  prop("Sparks", "effects/#1/particle/deathColor", [1, 0.25, 0, 1]),
+  prop("Sparks", "effects/#1/particle/transferMode", 2),
+  prop("Sparks", "effects/#1/extras/randomSeed", 5),
+  cmd("effect.apply", {effect: "Glow", layers: ["Sparks"]}),
+  prop("Sparks", "effects/#2/threshold", 25),
+  prop("Sparks", "effects/#2/radius", 30),
+  prop("Sparks", "effects/#2/intensity", 2.5),
+
+  -- atmosphere
+  cmd("layer.newAdjustment", {name: "Atmos"}),
+  cmd("effect.apply", {effect: "Fog 3D", layers: ["Atmos"]}),
+  cmd("effect.apply", {effect: "Glow", layers: ["Atmos"]}),
+  cmd("effect.apply", {effect: "Vignette", layers: ["Atmos"]}),
+  prop("Atmos", "effects/#1/fogColor", [0.16, 0.1, 0.07, 1]),
+  prop("Atmos", "effects/#1/fogStartDepth", 2500),
+  prop("Atmos", "effects/#1/fogEndDepth", 9000),
+  prop("Atmos", "effects/#1/fogOpacity", 50),
+  prop("Atmos", "effects/#2/threshold", 78),
+  prop("Atmos", "effects/#2/radius", 60),
+  prop("Atmos", "effects/#3/amount", 45),
+
+  cmd("layer.newText", {text: "The first strike.", name: "Caption", position: [1920, 1980], size: 104, fill: "#f2b640", justify: "center"}),
+  kf("Caption", "transform/opacity", [{time: 6.3, value: 0}, {time: 6.9, value: 100}, {time: 7.4, value: 100}, {time: 7.9, value: 0}])
+]
+
+-- the hammer swing and the spark bursts, one per strike: lift (bezier), drop
+-- (linear, so it hits at full speed), a small bounce
+$rot = [{time: 0, value: 4}]
+$burst = [{time: 0, value: 0}]
+$prev = 0
+for $t in $strikes
+  $up = max($prev + 0.25, $t - 0.75)
+  push($rot, {time: $up, value: 4})
+  push($rot, {time: $t - 0.3, value: 58})
+  push($rot, {time: $t, value: 0})
+  push($rot, {time: $t + 0.1, value: 7})
+  push($rot, {time: $t + 0.25, value: 3})
+  push($burst, {time: $t - 0.02, value: 0})
+  push($burst, {time: $t, value: 60})
+  push($burst, {time: $t + 0.1, value: 60})
+  push($burst, {time: $t + 0.14, value: 0})
+  $prev = $t + 0.25
+end
+push($steps, kfl("Hammer", "transform/rotation", $rot))
+push($steps, kfl("Sparks", "effects/#1/birthRate", $burst))
+push($steps, {tool: "command_run", args: {id: "expr.errors", params: {comp: $C, time: 1.55}}})
+push($steps, {tool: "get_property", args: {comp: $C, layer: "Flash", path: "lightOptions/intensity", time: 1.55}})
+push($steps, {tool: "save_project", args: {path: $here .. "/spike.ecproj"}})
+push($steps, {tool: "render_preview", args: {comp: $C, times: [1.62, 1.75, 5.82, 6.0], columns: 2, max_side: 1600, labels: true}})
+
+
+$plan = {argv: [$cli, "--gpu", "mcp", "--automation-read-root", $here, "--automation-write-root", $here], cwd: $here, steps: $steps}
+write_file($here .. "/plan-" .. $mode .. ".json", json_encode($plan))
+$t0 = time()
+$r = run_argv(["/opt/mix/bin/mix", $here .. "/mcp_drive.mix", $here .. "/plan-" .. $mode .. ".json", $here .. "/run-" .. $mode .. ".jsonl"], {timeout: 1800})
+print(trim($r.stdout))
+print("elapsed " .. to_string(time() - $t0) .. " s")
+for $l in lines(read_file($here .. "/run-" .. $mode .. ".jsonl"))
+  $m = json_parse($l)
+  if $m.dir == "<-" and type($m.msg) == "map" and type($m.msg.result ?? nil) == "map" and has_key($m.msg.result, "content") then
+    for $c in $m.msg.result.content
+      $err = $m.msg.result.isError ?? false
+      if $c.type == "text" then
+        if $err or $m.msg.id >= len($steps) - 4 then print(($err ? "ERR " : "ok  ") .. $m.msg.id .. ": " .. substr(replace($c.text, "\n", " "), 0, 400)) end
+      else
+        print("img " .. $m.msg.id .. ": " .. ($c.saved ?? "?"))
+      end
+    end
+  end
+end
+
+-- render through the CLI (the render queue ignores the WebM codec and the
+-- MCP driver times a step out at 600 s): AV1 video + Opus audio
+if $mode == "render" then
+  $t1 = time()
+  $rr = run_argv([$cli, "--project", $here .. "/spike.ecproj", "--gpu", "render", "--comp", $C, "--out", $here .. "/video.webm", "--format", "webm", "--webm-codec", "av1", "--bitrate", "10000", "--audio", "on", "--audio-bitrate", "160", "--opus-app", "audio"], {timeout: 3600})
+  print("render rc=" .. $rr.exit_code .. " in " .. to_string(time() - $t1) .. " s")
+  print(rtrim($rr.stdout))
+  print(rtrim($rr.stderr))
+end
