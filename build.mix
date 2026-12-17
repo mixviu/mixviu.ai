@@ -260,8 +260,7 @@ end
 $dconf = load_data($root .. "/docs.conf.mix")
 -- The URL root. Not /docs: webd answers /docs/ and /docs/* itself (its own
 -- docs_dir route, "docs not configured" when unset) before it looks in the
--- docroot, as it does for /assets/. Move this back to "/docs" once webd serves
--- static files there (Mark chose /docs/, 2026-12-17).
+-- docroot, as it does for /assets/. Mark, 2026-12-17: keep /doc/.
 $droot = "/doc"
 -- docs/try.md -> /doc/try.md: where a source is published.
 fn pub_src($f)
