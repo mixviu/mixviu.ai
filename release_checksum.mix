@@ -4,13 +4,13 @@
 -- the release-key page (https://mixviu.ai/release-key/).
 --
 -- docs/try.md's short path tells a first-time user to compare the SHA-256 of
--- the mix-static they downloaded with the value on that page. The page is
+-- the mixit they downloaded with the value on that page. The page is
 -- served from mixviu.ai, not GitHub, so it is a second channel: a checksum is
 -- recorded here only after this script has verified the release's SHA256SUMS
 -- signature against the key pinned in this repository (data/allowed_signers,
 -- the same line the page shows) and mixviu/mixviu's current revoked_signers.
 --
--- Run it once per release that ships mix-static, commit
+-- Run it once per release that ships mixit, commit
 -- data/release-checksums.conf.mix, and push (the site rebuilds on push).
 -- External programs at the edge: curl, ssh-keygen.
 $root = dirname(realpath(script_path()))
@@ -41,13 +41,13 @@ try
   end
   $found = []
   for $line in lines(read_file($tmp .. "/SHA256SUMS"))
-    $m = re_find($line, "^([0-9a-f]{64})  (mix-static-[A-Za-z0-9._-]+)$")
+    $m = re_find($line, "^([0-9a-f]{64})  (mixit-[A-Za-z0-9._-]+)$")
     if len($m) == 1 then
       push($found, {tag: $tag, file: $m[0]["groups"][1], sha256: $m[0]["groups"][0], verified: date_format(time(), "%Y-%m-%d")})
     end
   end
   if len($found) == 0 then
-    raise("NO_BOOTSTRAP", $tag .. ": the signature verifies, but SHA256SUMS lists no mix-static asset; nothing recorded")
+    raise("NO_BOOTSTRAP", $tag .. ": the signature verifies, but SHA256SUMS lists no mixit asset; nothing recorded")
   end
   $cur = load_data($data)
   $entries = []
