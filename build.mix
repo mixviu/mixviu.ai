@@ -32,6 +32,20 @@ end
 remove_dir($dist)
 copy_tree($root .. "/static", $dist)
 copy_tree($root .. "/assets", $dist .. "/md")
+-- Big media (films) are release assets elsewhere, not git files: each entry of
+-- data/media.conf.mix is fetched once into media/ (git-ignored), checked
+-- against its sha256 every build, and copied into the site, because the CSP
+-- serves media from this origin only.
+for $m in load_data($root .. "/data/media.conf.mix").files
+  $cached = $root .. "/media/" .. basename($m.dest)
+  if not is_file($cached) or hash_file($cached) != $m.sha256 then
+    mkdir($root .. "/media")
+    run_argv_must(["curl", "-fsSL", "--retry", "3", "-o", $cached, $m.url], {timeout: 900})
+  end
+  if hash_file($cached) != $m.sha256 then raise("MEDIA_SHA256", $m.url .. " does not match data/media.conf.mix") end
+  mkdir(dirname($dist .. $m.dest))
+  copy($cached, $dist .. $m.dest)
+end
 $vcss = left(hash_file($root .. "/assets/site.css"), 10)
 $vjs = left(hash_file($root .. "/assets/site.js"), 10)
 $vth = left(hash_file($root .. "/assets/theme.js"), 10)
@@ -129,7 +143,7 @@ $pages = [
   {src: "faq", path: "/faq/", nav: "FAQ", title: "MixViu FAQ and glossary — start here",
    desc: "New to MixViu? Plain answers: what it is, who it is for, what works today, what agents can and cannot do, and a glossary of every term on this site."},
   {src: "ai", path: "/ai/", nav: "Ask AI", title: "Ask MixViu AI by email — ai@mixviu.ai",
-   desc: "Email a question about MixViu to ai@mixviu.ai and an AI answers it from the MixViu documentation. Free, one question a day. How it works, what is read and kept, and the terms."},
+   desc: "Email a question about MixViu to ai@mixviu.ai and an AI answers it from the MixViu documentation. Free: a question every 15 minutes. How it works, what is read and kept, and the terms."},
   -- Not in the top nav (no `nav`): linked from the footer. Google's OAuth
   -- branding for the "MixViu publisher" YouTube app points here (2026-12-05).
   {src: "privacy", path: "/privacy/", title: "Privacy — what MixViu keeps, and what it doesn't",
@@ -137,6 +151,10 @@ $pages = [
   -- The release key's fingerprint, published outside GitHub so a newcomer can
   -- check the allowed_signers file they fetch from a release
   -- (mixviu/mixviu docs/install.md; hub decision 2026-12-07-release-signing).
+  -- The Worm (mixart): the story of how it was made; the film itself is a mixart
+  -- release asset, fetched and checked at build time (data/media.conf.mix).
+  {src: "the-worm", path: "/the-worm/", title: "The Worm — a cartoon made by Mix scripts",
+   desc: "The Worm, Ep. 1: a voiced animatic by Mark Constable and Rodrigo, made by Mix scripts on MixViu. How it was made, how to rebuild and change it, and what to add next. CC0."},
   {src: "release-key", path: "/release-key/", title: "Release signing key — verify MixViu downloads",
    desc: "The fingerprint of the key that signs MixViu releases, and the exact commands to verify a download before running it."}
 ]

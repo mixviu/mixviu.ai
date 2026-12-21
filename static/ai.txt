@@ -65,7 +65,7 @@ Mark Constable: mc@mixviu.ai
 
 Questions about MixViu by email: ai@mixviu.ai (MixViu AI, answered from the
 MixViu documentation by an open-weight model on our own hardware in
-Australia; one question per person a day; terms at https://mixviu.ai/ai/).
+Australia; three questions in a row, then one every 15 minutes, at most 20 a day; terms at https://mixviu.ai/ai/).
 
 ## Facts
 

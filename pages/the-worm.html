@@ -1,0 +1,88 @@
+<section class="phead">
+<canvas class="mesh" data-density=".5" aria-hidden="true"></canvas>
+<div class="narrow">
+<div class="eyebrow">mixart · The Worm</div>
+<h1>A cartoon, made <span class="grad">by Mix scripts.</span></h1>
+<p class="lead"><em>The Worm</em> is an animated story by Mark Constable and Rodrigo. In Episode 1, “Opt-In”, a man who refuses to click the cute AI worm living in his partner’s social app finds out that the agents aren’t working for people. People are working for the agents. This first cut is a voiced animatic: 74 storyboard drawings shot with camera moves, a voice for every character, and synthesised sound. Mix scripts turned the screenplay and storyboard into the film, on a MixViu desk.</p>
+<div class="btns"><a class="btn primary" href="https://github.com/mixviu/mixart/tree/main/the-worm">The project in mixart</a><a class="btn" href="https://github.com/mixviu/mixart/blob/main/the-worm/ai.txt">ai.txt: rebuild it with an agent</a></div>
+</div>
+</section>
+
+<section class="sec">
+<div class="narrow">
+<figure class="film" data-reveal>
+<video controls preload="metadata" poster="/the-worm/poster.avif" src="/the-worm/the-worm-ep1.webm"></video>
+<figcaption>The Worm, Ep. 1 “Opt-In”: 5 min 47 s, 4K AV1 video with Opus audio. CC0 1.0. If it won’t play, <a href="https://github.com/mixviu/mixart/releases/tag/the-worm-ep1-2026-12-21">download it from the mixart release</a>.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="sec">
+<div class="wrap">
+<div class="stats">
+<div class="stat" data-reveal data-d="0"><span class="num c-mix" data-count="74">74</span><span class="lbl">storyboard panels, 11 scenes</span></div>
+<div class="stat" data-reveal data-d="90"><span class="num c-mixd" data-count="50">50</span><span class="lbl">voiced lines, 6 voices</span></div>
+<div class="stat" data-reveal data-d="180"><span class="num c-viud" data-count="29">29</span><span class="lbl">sounds and beds, all synthesised</span></div>
+<div class="stat" data-reveal data-d="270"><span class="num c-viu" data-count="35">35</span><span class="lbl">minutes from source to film</span></div>
+</div>
+</div>
+</section>
+
+<section class="sec">
+<div class="narrow">
+<h2 data-reveal>How it was made</h2>
+<div class="card" data-reveal><h3>1. Story and storyboard</h3>
+<p>Mark and Rodrigo wrote the screenplay and drew the storyboard: 74 panels, each an SVG drawing with its shot, camera note, dialogue and sound note. One Mix script, <code>parse.mix</code>, reads the storyboard page into data, so the storyboard <em>is</em> the shot list.</p></div>
+<br>
+<div class="card" data-reveal><h3>2. A voice for every character</h3>
+<p>Teo, Nell, Kai, Grubby the worm, Scribe the assistant and the Fedbook voice-over each have a synthetic voice from Google Cloud Text-to-Speech, chosen in a six-line cast file. The speech sets the pace, as in MixViu’s daily changelog videos: each panel stretches to fit its lines, so the 4½-minute storyboard runs nearly 6 minutes once voiced. Every line is cached, so a rebuild only re-voices lines that changed.</p></div>
+<br>
+<div class="card" data-reveal><h3>3. Sound from formulas</h3>
+<p>No sound files were recorded or downloaded. The ticks, bloops, thuds, the tape rewind, the doorbell, traffic, and the music beds (warm for Fedbook, cold for Scribe, a drone for the cold open) are each a formula of time. Mix computes them one sample at a time and writes them as audio. Noise comes from a seeded generator, so every build sounds exactly the same.</p></div>
+<br>
+<div class="card" data-reveal><h3>4. Picture in EffectCraft</h3>
+<p>A Mix script drives EffectCraft, a motion-graphics app that MixViu installs. Each drawing comes in as vector shapes at 4K, and its text is rebuilt as text layers. Camera notes such as “slow push in”, “whip pan” or “handheld” become keyframes. Every panel gets a slate, a scene title and captions timed to the voices. EffectCraft renders the 10,418 frames in about eight minutes.</p></div>
+<br>
+<div class="card" data-reveal><h3>5. Encoded by MixViu’s own av</h3>
+<p><code>av</code>, MixViu’s media tool, takes the frames and the 295 voice, cue and bed placements as one timeline, masters the sound (-15 LUFS) and writes royalty-free AV1/Opus WebM. The very first animatic used a headless browser and ffmpeg. This one uses neither, so the whole pipeline runs on MixViu.</p></div>
+</div>
+</section>
+
+<section class="sec">
+<div class="narrow">
+<h2 data-reveal>Make it, change it</h2>
+<p data-reveal>Everything is in <a href="https://github.com/mixviu/mixart/tree/main/the-worm">mixart/the-worm</a>, public domain, with the scripts that made it. On a MixViu desk with EffectCraft:</p>
+<div class="codeblk" data-reveal><div class="hd">build The Worm, Ep. 1</div><pre><code>git clone https://github.com/mixviu/mixart && cd mixart/the-worm
+GOOGLE_TTS_KEY=~/sa.json mix ep1/build.mix /tmp/worm --scene all --stage local
+mix ep1/shoot.mix /tmp/worm          # frames, then av: /tmp/worm/worm.webm</code></pre></div>
+<div class="grid g2">
+<div class="card" data-reveal><h3>Change a line</h3><p>Edit the panel in <code>source/storyboard.html</code> and build again. Only that line goes back to the voice service; the rest comes from the cache.</p></div>
+<div class="card" data-reveal><h3>Recast a voice</h3><p><code>ep1/cast.conf.mix</code> sets each character’s voice and speaking rate. Any of the 30 Chirp 3 HD voices works, in an Australian, British or American accent.</p></div>
+<div class="card" data-reveal><h3>Add a sound</h3><p>A new effect is one line in <code>ep1/sound.mix</code>: a length and a formula. <code>ep1/score.conf.mix</code> says which panel plays it, when, how often and how loud.</p></div>
+<div class="card" data-reveal><h3>Try it fast</h3><p><code>--scene CO</code> builds only the 16-second cold open in about 90 seconds. The picture stage previews any panel at any moment as a still, in milliseconds.</p></div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="next">
+<div class="narrow">
+<h2 data-reveal>What next</h2>
+<p data-reveal>The animatic proves the pipeline. Turning it into a cartoon means adding motion inside the panels. In rough order of how much each would add:</p>
+<div class="grid g2">
+<div class="card" data-reveal><h3>Talking mouths</h3><p>Drive each speaker’s mouth from the loudness of their own voice track, and add blinks on a seeded random beat. EffectCraft can turn audio into keyframes, so this needs the mouth as its own layer.</p></div>
+<div class="card" data-reveal><h3>Characters as layers</h3><p>Split each drawing into background, characters and props (group them in the SVG), so Grubby can wriggle, Teo can turn and phones can light up within a shot instead of the whole frame moving together.</p></div>
+<div class="card" data-reveal><h3>Transitions and timing</h3><p>Real cuts, dissolves and smash cuts between scenes (av already does crossfades), plus a pass with a director’s ear on pauses: an animatic’s pace is set by its silences.</p></div>
+<div class="card" data-reveal><h3>A score</h3><p>Replace the beds with composed music: a theme for Fedbook’s fake warmth, one for Scribe, and a sting for the reveal. It can still be synthesised in Mix and written as text.</p></div>
+<div class="card" data-reveal><h3>Voice direction</h3><p>The storyboard’s stage directions (“warm, corporate”, “beat”) are dropped today. Map them to speech markup for pauses, emphasis and pitch, or try a different voice per mood.</p></div>
+<div class="card" data-reveal><h3>Episode 2</h3><p>The pipeline is ready for the next script. A new storyboard in the same format, a cast file and a cue sheet are all it takes.</p></div>
+</div>
+<p data-reveal>Pieces that fill gaps in MixViu itself go into MixViu’s own tools, not around them: Ken Burns moves in the native deck, SVG text in the viu renderer, and hyperbolic functions in Mix.</p>
+</div>
+</section>
+
+<section class="sec">
+<div class="narrow">
+<div class="card" data-reveal><h3>Credits and licence</h3>
+<p>Story and storyboard by Mark Constable and Rodrigo. Pipeline written in Mix with Claude. Voices are synthetic, generated with Google Cloud Text-to-Speech; under Google’s terms the audio is ours, and Google claims no ownership of it. Text in the frames is set in the desk’s system fonts (Adwaita). Everything is dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>: use it, remix it, finish it.</p></div>
+</div>
+</section>
