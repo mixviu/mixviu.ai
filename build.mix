@@ -32,8 +32,6 @@ end
 remove_dir($dist)
 copy_tree($root .. "/static", $dist)
 copy_tree($root .. "/assets", $dist .. "/md")
--- Lemnos spike pages (/lemnos/spikes/<id>/), generated from static/lemnos/feed.json
-print(trim(run_argv_must(["/opt/mix/bin/mix", $root .. "/lemnos.mix", $dist])))
 $vcss = left(hash_file($root .. "/assets/site.css"), 10)
 $vjs = left(hash_file($root .. "/assets/site.js"), 10)
 $vth = left(hash_file($root .. "/assets/theme.js"), 10)
