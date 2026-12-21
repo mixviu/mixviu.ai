@@ -379,4 +379,21 @@
     return self;
   }
   $$("canvas.mesh").forEach(function (cv) { meshes.push(Mesh(cv)); });
+
+  // ------------------------------------------------------------ videos, on request
+  // MixViu speaks on video through YouTube (Mark, 2026-12-22). A [data-yt]
+  // button shows our own still; the player (youtube-nocookie.com) loads only
+  // when the visitor presses it, so an untouched page loads nothing from it.
+  $$("[data-yt]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var f = doc.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(b.getAttribute("data-yt")) + "?autoplay=1&rel=0";
+      f.title = b.getAttribute("aria-label") || "YouTube video";
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      b.replaceWith(f);
+      f.focus();
+    });
+  });
 })();

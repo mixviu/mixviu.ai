@@ -3,9 +3,6 @@
 -- mismatch, and copies it to dest under dist/.
 {
   files: [
-    {url: "https://github.com/mixviu/mixviu.ai/releases/download/alpha-intro-2026-12-21/meet-mixviu-alpha.webm",
-     sha256: "fcc0966c82476df5d37376ea60cf4a0390126743d23c109f571cd65602210a47",
-     dest: "/alpha/meet-mixviu-alpha.webm"},
     {url: "https://github.com/mixviu/mixviu.ai/releases/download/alpha-intro-2026-12-21/meet-mixviu-alpha-poster.png",
      sha256: "2f14476370e59245358f605e83b62fc79cdb9a6bc6df5a44b0116542c223ed84",
      dest: "/alpha/meet-mixviu-alpha-poster.png"},
