@@ -12,12 +12,23 @@
 <section class="sec" id="log">
 <div class="narrow">
 
+<article id="2026-12-21-painted-cut" data-reveal>
+<div class="eyebrow">21 December 2026 · Ep. 1 · painted cut</div>
+<h2>The painted cut</h2>
+<p>Every shot is now painted except the two animated close-ups. GPT-6.3 Astra painted the 18 phone screens and title cards the pilot still drew: Grubby on Nell’s phone (his first painted close-up became the reference for the rest), the quest list, Scribe’s cold grey waveform and files, the task log, and the title and end cards. Every string on those screens was given to Astra word for word and checked by eye. New in the story: Scribe tells Teo his trailer goes up on PooTube on Friday, and there it is in the folder, queued for 7 pm.</p>
+<figure class="film">
+<video controls preload="metadata" poster="/the-worm/painted-poster.avif" src="/the-worm/the-worm-ep1-painted.webm"></video>
+<figcaption>5 min 51 s, 1280×720 AV1 video with Opus audio. CC0 1.0. <a href="https://github.com/mixviu/mixart/releases/tag/the-worm-ep1-painted-2026-12-21">The mixart release</a> · <a href="https://github.com/mixviu/mixart/tree/main/the-worm/ep1/plates">the 71 paintings</a> · <a href="https://github.com/mixviu/mixart/blob/main/the-worm/ep1/plates/PROMPTS.md">their prompts</a>.</figcaption>
+</figure>
+</article>
+<hr>
+
 <article id="2026-12-21-painted-pilot" data-reveal>
 <div class="eyebrow">21 December 2026 · Ep. 1 · painted pilot</div>
 <h2>The painted pilot</h2>
 <p>The same cut as the animatic below, with the same voices, sound and timing, and 53 of the 74 panels repainted: every shot with people in it. GPT-6.3 Astra painted them from Claude’s briefs, using the 2 a.m. kitchen as the reference for each painting after it, so Teo, Nell, Kai and the rooms stay the same from shot to shot. The phone screens, title cards and the two animated shots are still the storyboard’s drawings. The storyboard’s arrows and labels are gone, and in two shots the parts move: Grubby wriggles toward Nell’s thumb, and Teo’s thumb picks the waveform.</p>
 <figure class="film">
-<video controls preload="metadata" poster="/the-worm/pilot-poster.avif" src="/the-worm/the-worm-ep1-painted-pilot.webm"></video>
+<video controls preload="none" poster="/the-worm/pilot-poster.avif" src="/the-worm/the-worm-ep1-painted-pilot.webm"></video>
 <figcaption>5 min 47 s, 1280×720 AV1 video with Opus audio. CC0 1.0. <a href="https://github.com/mixviu/mixart/releases/tag/the-worm-ep1-painted-pilot-2026-12-21">The mixart release</a> · <a href="https://github.com/mixviu/mixart/tree/main/the-worm/ep1/plates">the 53 paintings</a> · <a href="https://github.com/mixviu/mixart/blob/main/the-worm/ep1/plates/PROMPTS.md">their prompts</a>.</figcaption>
 </figure>
 <p>Updated the same day: the 7.7 flashback is now the painting of 1.1, frozen in greyscale with the ad-audit labels over it, and the captions no longer show stage directions such as “(beat)”.</p>
@@ -66,8 +77,8 @@
 <div class="card" data-reveal><h3>5. Encoded by MixViu’s own av</h3>
 <p><code>av</code>, MixViu’s media tool, takes the frames and the 295 voice, cue and bed placements as one timeline, masters the sound (-15 LUFS) and writes royalty-free AV1/Opus WebM. The very first animatic used a headless browser and ffmpeg. This one uses neither, so the whole pipeline runs on MixViu.</p></div>
 <br>
-<div class="card" data-reveal><h3>6. The painted pilot</h3>
-<p>Claude briefed GPT-6.3 Astra, OpenAI’s model, to repaint the 53 panels with people in them, one painting per shot, from each panel’s storyboard drawing and notes. Astra painted the 2 a.m. kitchen first and used it as the reference for every painting after it, so Teo, Nell, Kai and the rooms stay the same from shot to shot. The paintings are stored in mixart as AVIF, 7.4 MB for all 53, with every prompt recorded. The same scripts shoot them with the same camera moves, captions, voices and sound. The film renders at 1280×720, the size the paintings were made at.</p>
+<div class="card" data-reveal><h3>6. Paintings</h3>
+<p>Claude briefed GPT-6.3 Astra, OpenAI’s model, to repaint the panels (first the 53 with people in them, then the 18 phone screens and title cards), one painting per shot, from each panel’s storyboard drawing and notes. Astra painted the 2 a.m. kitchen first and used it as the reference for every painting after it, so Teo, Nell, Kai and the rooms stay the same from shot to shot. The paintings are stored in mixart as AVIF, 9 MB for all 71, with every prompt recorded; the 7.7 flashback reuses the painting of 1.1, turned grey, with the drawn labels laid over it. The same scripts shoot them with the same camera moves, captions, voices and sound. The film renders at 1280×720, the size the paintings were made at.</p>
 <p>A model can’t paint a film one frame at a time: each picture comes out a little different, so 30 a second would flicker. One painting per shot, moved by the camera, keeps it steady.</p></div>
 </div>
 </section>
@@ -120,7 +131,7 @@ mix ep1/shoot.mix /tmp/worm          # frames, then av: /tmp/worm/worm.webm</cod
 <section class="sec">
 <div class="narrow">
 <div class="card" data-reveal><h3>Credits and licence</h3>
-<p><strong>Mark Constable and Rodrigo</strong>: the story, screenplay, characters and storyboard. <strong>Claude</strong> (Anthropic, Claude Opus 5.5): the production pipeline (every Mix script: shot list, voices, sound and music beds, picture, layers and encode), the briefs for the paintings, and the film. <strong>GPT-6.3 Astra</strong> (OpenAI): the pilot’s 53 paintings and the review that shaped them. <strong>Google Cloud Text-to-Speech</strong> (Chirp 3 HD): the voices of Teo, Nell, Kai, Grubby, Scribe and the Fedbook announcer. Tools: EffectCraft, MixViu’s <code>av</code>, Mix, and the Adwaita fonts.</p>
+<p><strong>Mark Constable and Rodrigo</strong>: the story, screenplay, characters and storyboard. <strong>Claude</strong> (Anthropic, Claude Opus 5.5): the production pipeline (every Mix script: shot list, voices, sound and music beds, picture, layers and encode), the briefs for the paintings, and the film. <strong>GPT-6.3 Astra</strong> (OpenAI): all 71 paintings and the review that shaped them. <strong>Google Cloud Text-to-Speech</strong> (Chirp 3 HD): the voices of Teo, Nell, Kai, Grubby, Scribe and the Fedbook announcer. Tools: EffectCraft, MixViu’s <code>av</code>, Mix, and the Adwaita fonts.</p>
 <p>The voices and paintings are generated: under Google’s and OpenAI’s terms the output is ours, and neither claims ownership. The paintings are not hand-drawn; <a href="https://github.com/mixviu/mixart/blob/main/the-worm/ep1/plates/PROMPTS.md">PROMPTS.md</a> records how each was made. Everything is dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>, for whatever rights we hold: use it, remix it, finish it.</p></div>
 </div>
 </section>
