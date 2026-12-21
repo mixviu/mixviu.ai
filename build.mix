@@ -154,7 +154,7 @@ $pages = [
   -- The Worm (mixart): the story of how it was made; the film itself is a mixart
   -- release asset, fetched and checked at build time (data/media.conf.mix).
   {src: "the-worm", path: "/the-worm/", title: "The Worm — a cartoon made by Mix scripts",
-   desc: "The Worm, Ep. 1: a voiced animatic by Mark Constable and Rodrigo, made by Mix scripts on MixViu. How it was made, how to rebuild and change it, and what to add next. CC0."},
+   desc: "The Worm, Ep. 1 by Mark Constable and Rodrigo, made by Mix scripts on MixViu: a log of every cut, newest first (the painted pilot, the voiced animatic), how it was made, and how people and agents can rethink it. CC0."},
   -- The Worm's song: a rough draft (Mark 2026-12-21: not linked from /the-worm/,
   -- kept out of search and the sitemap until it is redone).
   {src: "the-worm-song", path: "/the-worm/song/", title: "The Worm — the song (draft)", draft: true,

@@ -479,6 +479,8 @@ section{position:relative}
 .prose th,.prose td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
 .prose th{background:var(--panel);font-weight:600}
 .prose hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+#log hr{border:0;border-top:1px solid var(--line);margin:3em 0}
+#log article .eyebrow{margin-bottom:10px}
 .prose img{border-radius:10px}
 .crumbs{font:600 .76rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:22px}
 .dmeta{margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}

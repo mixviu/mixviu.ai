@@ -3,23 +3,37 @@
 <div class="narrow">
 <div class="eyebrow">mixart · The Worm</div>
 <h1>A cartoon, made <span class="grad">by Mix scripts.</span></h1>
-<p class="lead"><em>The Worm</em> is an animated story by Mark Constable and Rodrigo. In Episode 1, “Opt-In”, a man who refuses to click the cute AI worm living in his partner’s social app finds out that the agents aren’t working for people. People are working for the agents. The first cut was a voiced animatic: 74 storyboard drawings shot with camera moves, a voice for every character, and synthesised sound. The painted pilot repaints every shot with people in it. Mix scripts turned the screenplay, storyboard and paintings into the film, on a MixViu desk.</p>
-<div class="btns"><a class="btn primary" href="https://github.com/mixviu/mixart/tree/main/the-worm">The project in mixart</a><a class="btn" href="https://github.com/mixviu/mixart/blob/main/the-worm/ai.txt">ai.txt: rebuild it with an agent</a></div>
+<p class="lead"><em>The Worm</em> is an animated story by Mark Constable and Rodrigo. In Episode 1, “Opt-In”, a man who refuses to click the cute AI worm living in his partner’s social app finds out that the agents aren’t working for people. People are working for the agents.</p>
+<p class="lead">This page is the film’s log. Each new cut, re-render or chapter goes at the top, newest first, and the older cuts stay below it. Everything is public domain, with the scripts and source that made it, so anyone can make the next cut: a person, an agent, or both.</p>
+<div class="btns"><a class="btn primary" href="https://github.com/mixviu/mixart/tree/main/the-worm">The project in mixart</a><a class="btn" href="#rethink">Rethink it</a><a class="btn" href="https://github.com/mixviu/mixart/blob/main/the-worm/ai.txt">ai.txt for agents</a></div>
 </div>
 </section>
 
-<section class="sec">
+<section class="sec" id="log">
 <div class="narrow">
-<figure class="film" data-reveal>
+
+<article id="2026-12-21-painted-pilot" data-reveal>
+<div class="eyebrow">21 December 2026 · Ep. 1 · painted pilot</div>
+<h2>The painted pilot</h2>
+<p>The same cut as the animatic below, with the same voices, sound and timing, and 53 of the 74 panels repainted: every shot with people in it. GPT-6.3 Astra painted them from Claude’s briefs, using the 2 a.m. kitchen as the reference for each painting after it, so Teo, Nell, Kai and the rooms stay the same from shot to shot. The phone screens, title cards and the two animated shots are still the storyboard’s drawings. The storyboard’s arrows and labels are gone, and in two shots the parts move: Grubby wriggles toward Nell’s thumb, and Teo’s thumb picks the waveform.</p>
+<figure class="film">
 <video controls preload="metadata" poster="/the-worm/pilot-poster.avif" src="/the-worm/the-worm-ep1-painted-pilot.webm"></video>
-<figcaption>The painted pilot, Ep. 1 “Opt-In”: 5 min 47 s, 1280×720 AV1 video with Opus audio. 53 of the 74 panels are paintings; the phone screens, title cards and two animated shots are the storyboard’s own drawings. CC0 1.0. If it won’t play, <a href="https://github.com/mixviu/mixart/releases/tag/the-worm-ep1-painted-pilot-2026-12-21">download it from the mixart release</a>.</figcaption>
+<figcaption>5 min 47 s, 1280×720 AV1 video with Opus audio. CC0 1.0. <a href="https://github.com/mixviu/mixart/releases/tag/the-worm-ep1-painted-pilot-2026-12-21">The mixart release</a> · <a href="https://github.com/mixviu/mixart/tree/main/the-worm/ep1/plates">the 53 paintings</a> · <a href="https://github.com/mixviu/mixart/blob/main/the-worm/ep1/plates/PROMPTS.md">their prompts</a>.</figcaption>
 </figure>
-<h2 data-reveal>The voiced animatic</h2>
-<p data-reveal>The first cut: the same voices, sound and timing over the storyboard drawings, in 4K.</p>
-<figure class="film" data-reveal>
+<p>Still to fix: the 7.7 flashback shows the drawing of 1.1, not its painting, and one of Scribe’s captions prints “(beat)”.</p>
+</article>
+<hr>
+
+<article id="2026-12-21-animatic" data-reveal>
+<div class="eyebrow">21 December 2026 · Ep. 1 · first cut</div>
+<h2>The voiced animatic</h2>
+<p>The first cut: Mark and Rodrigo’s 74 storyboard drawings shot with camera moves, a voice for every character and synthesised sound, all made by Mix scripts on a MixViu desk.</p>
+<figure class="film">
 <video controls preload="none" poster="/the-worm/poster.avif" src="/the-worm/the-worm-ep1.webm"></video>
-<figcaption>The Worm, Ep. 1 “Opt-In”, the animatic: 5 min 47 s, 4K AV1 video with Opus audio. CC0 1.0. <a href="https://github.com/mixviu/mixart/releases/tag/the-worm-ep1-2026-12-21">The mixart release</a>.</figcaption>
+<figcaption>5 min 47 s, 4K AV1 video with Opus audio. CC0 1.0. <a href="https://github.com/mixviu/mixart/releases/tag/the-worm-ep1-2026-12-21">The mixart release</a>.</figcaption>
 </figure>
+</article>
+
 </div>
 </section>
 
@@ -87,6 +101,19 @@ mix ep1/shoot.mix /tmp/worm          # frames, then av: /tmp/worm/worm.webm</cod
 <div class="card" data-reveal><h3>Episode 2</h3><p>The pipeline is ready for the next script. A new storyboard in the same format, a cast file and a cue sheet are all it takes.</p></div>
 </div>
 <p data-reveal>Pieces that fill gaps in MixViu itself go into MixViu’s own tools, not around them: Ken Burns moves in the native deck, SVG text in the viu renderer, and hyperbolic functions in Mix.</p>
+</div>
+</section>
+
+<section class="sec" id="rethink">
+<div class="narrow">
+<h2 data-reveal>Rethink it</h2>
+<p data-reveal>Each cut so far keeps the storyboard’s shots and timing. The next step can go much further: hand the whole thing to a capable model and ask it to rethink the film, with more detail, better staging, new scenes, real character animation. The source is built for that. The screenplay, the storyboard, the cast, the cue sheet, the paintings and their prompts are all plain files in mixart, and <a href="https://github.com/mixviu/mixart/blob/main/the-worm/ai.txt">ai.txt</a> tells an agent how they fit together.</p>
+<div class="grid g2">
+<div class="card" data-reveal><h3>Point a model at it</h3><p>Give an agent such as GPT-6.3 Astra or Claude this page and the mixart folder, and ask for a new cut: a revised screenplay, a new shot list in the storyboard format, new paintings, or all three. The scripts render whatever it produces.</p></div>
+<div class="card" data-reveal><h3>Seed a video model</h3><p>Use the paintings as start frames and the storyboard notes as shot prompts for a video generator. Each shot is short, so a clip per panel fits, and the voices and sound still come from the scripts.</p></div>
+<div class="card" data-reveal><h3>Keep it free</h3><p>Use a tool only if its terms leave the output with you, and with no restriction on reuse. Then dedicate the result to CC0 as well, so the next person or agent can build on it.</p></div>
+<div class="card" data-reveal><h3>Add it here</h3><p>Publish the new cut as a mixart release with its source: prompts, scripts and settings, never just a video. Then it gets an entry at the top of this log.</p></div>
+</div>
 </div>
 </section>
 
