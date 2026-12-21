@@ -7,7 +7,7 @@
      sha256: "c1e1bdb12117ea3b130ed0c623528474fc87b8718c56d3765d5c731104a1eb63",
      dest: "/the-worm/the-worm-ep1.webm"},
     {url: "https://github.com/mixviu/mixart/releases/download/the-worm-ep1-painted-pilot-2026-12-21/the-worm-ep1-painted-pilot.webm",
-     sha256: "1b56dde4f73da862491fa71d5d653d6ae937ea646863272990a920a0b45f0470",
+     sha256: "85cfcdb869ee4ee9fe1f6560b28c2b307246a575bc5dd365b8c2ee1caecd5609",
      dest: "/the-worm/the-worm-ep1-painted-pilot.webm"},
     {url: "https://github.com/mixviu/mixart/releases/download/the-worm-ep1-painted-pilot-2026-12-21/poster.avif",
      sha256: "1022875760dcfa8f5b205222fa9060acffc8b20a8102e48a9484f2b9d738009e",
