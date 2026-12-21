@@ -3,7 +3,7 @@
 <div class="narrow">
 <div class="eyebrow">mixart · The Worm</div>
 <h1>A cartoon, made <span class="grad">by Mix scripts.</span></h1>
-<p class="lead"><em>The Worm</em> is an animated story by Mark Constable and Rodrigo. In Episode 1, “Opt-In”, a man who refuses to click the cute AI worm living in his partner’s social app finds out that the agents aren’t working for people. People are working for the agents. This first cut is a voiced animatic: 74 storyboard drawings shot with camera moves, a voice for every character, and synthesised sound. Mix scripts turned the screenplay and storyboard into the film, on a MixViu desk.</p>
+<p class="lead"><em>The Worm</em> is an animated story by Mark Constable and Rodrigo. In Episode 1, “Opt-In”, a man who refuses to click the cute AI worm living in his partner’s social app finds out that the agents aren’t working for people. People are working for the agents. The first cut was a voiced animatic: 74 storyboard drawings shot with camera moves, a voice for every character, and synthesised sound. The painted pilot repaints every shot with people in it. Mix scripts turned the screenplay, storyboard and paintings into the film, on a MixViu desk.</p>
 <div class="btns"><a class="btn primary" href="https://github.com/mixviu/mixart/tree/main/the-worm">The project in mixart</a><a class="btn" href="https://github.com/mixviu/mixart/blob/main/the-worm/ai.txt">ai.txt: rebuild it with an agent</a></div>
 </div>
 </section>
@@ -11,19 +11,14 @@
 <section class="sec">
 <div class="narrow">
 <figure class="film" data-reveal>
-<video controls preload="metadata" poster="/the-worm/poster.avif" src="/the-worm/the-worm-ep1.webm"></video>
-<figcaption>The Worm, Ep. 1 “Opt-In”: 5 min 47 s, 4K AV1 video with Opus audio. CC0 1.0. If it won’t play, <a href="https://github.com/mixviu/mixart/releases/tag/the-worm-ep1-2026-12-21">download it from the mixart release</a>.</figcaption>
+<video controls preload="metadata" poster="/the-worm/pilot-poster.avif" src="/the-worm/the-worm-ep1-painted-pilot.webm"></video>
+<figcaption>The painted pilot, Ep. 1 “Opt-In”: 5 min 47 s, 1280×720 AV1 video with Opus audio. 53 of the 74 panels are paintings; the phone screens, title cards and two animated shots are the storyboard’s own drawings. CC0 1.0. If it won’t play, <a href="https://github.com/mixviu/mixart/releases/tag/the-worm-ep1-painted-pilot-2026-12-21">download it from the mixart release</a>.</figcaption>
 </figure>
-</div>
-</section>
-
-<section class="sec" id="song">
-<div class="narrow">
-<h2 data-reveal>The song: “Opt-In (Hi! Hi!)”</h2>
-<p data-reveal>A draft, for review: the episode’s story as a song, voiced as rhythmic spoken word by the Ep. 1 cast. Grubby sings the chorus, and in the last chorus Scribe takes over his tune, slowed down. The backing (drums, bass, pads and Grubby’s glockenspiel) is made by Mix scripts, like the film’s sound.</p>
+<h2 data-reveal>The voiced animatic</h2>
+<p data-reveal>The first cut: the same voices, sound and timing over the storyboard drawings, in 4K.</p>
 <figure class="film" data-reveal>
-<audio controls preload="metadata" src="/the-worm/the-worm-opt-in-song.opus"></audio>
-<figcaption>4 min 6 s, Opus. <a href="https://github.com/mixviu/mixart/blob/main/the-worm/source/song-opt-in.md">The lyrics</a> · <a href="https://github.com/mixviu/mixart/tree/main/the-worm/song">how it is built</a> · <a href="https://github.com/mixviu/mixart/releases/tag/the-worm-song-2026-12-21">the mixart release</a>. CC0 1.0.</figcaption>
+<video controls preload="none" poster="/the-worm/poster.avif" src="/the-worm/the-worm-ep1.webm"></video>
+<figcaption>The Worm, Ep. 1 “Opt-In”, the animatic: 5 min 47 s, 4K AV1 video with Opus audio. CC0 1.0. <a href="https://github.com/mixviu/mixart/releases/tag/the-worm-ep1-2026-12-21">The mixart release</a>.</figcaption>
 </figure>
 </div>
 </section>
@@ -52,10 +47,14 @@
 <p>No sound files were recorded or downloaded. The ticks, bloops, thuds, the tape rewind, the doorbell, traffic, and the music beds (warm for Fedbook, cold for Scribe, a drone for the cold open) are each a formula of time. Mix computes them one sample at a time and writes them as audio. Noise comes from a seeded generator, so every build sounds exactly the same.</p></div>
 <br>
 <div class="card" data-reveal><h3>4. Picture in EffectCraft</h3>
-<p>A Mix script drives EffectCraft, a motion-graphics app that MixViu installs. Each drawing comes in as vector shapes at 4K, and its text is rebuilt as text layers. Camera notes such as “slow push in”, “whip pan” or “handheld” become keyframes. Every panel gets a slate, a scene title and captions timed to the voices. EffectCraft renders the 10,418 frames in about eight minutes.</p></div>
+<p>A Mix script drives EffectCraft, a motion-graphics app that MixViu installs. Each drawing comes in as vector shapes at 4K, and its text is rebuilt as text layers. Camera notes such as “slow push in”, “whip pan” or “handheld” become keyframes, and captions are timed to the voices. Marks meant only for the storyboard (arrows, labels) are left out of the film. In two shots the moving parts are their own layers: Grubby wriggles toward Nell’s thumb, and Teo’s thumb picks the waveform. EffectCraft renders the 10,418 frames in about eight minutes.</p></div>
 <br>
 <div class="card" data-reveal><h3>5. Encoded by MixViu’s own av</h3>
 <p><code>av</code>, MixViu’s media tool, takes the frames and the 295 voice, cue and bed placements as one timeline, masters the sound (-15 LUFS) and writes royalty-free AV1/Opus WebM. The very first animatic used a headless browser and ffmpeg. This one uses neither, so the whole pipeline runs on MixViu.</p></div>
+<br>
+<div class="card" data-reveal><h3>6. The painted pilot</h3>
+<p>Claude briefed GPT-6.3 Astra, OpenAI’s model, to repaint the 53 panels with people in them, one painting per shot, from each panel’s storyboard drawing and notes. Astra painted the 2 a.m. kitchen first and used it as the reference for every painting after it, so Teo, Nell, Kai and the rooms stay the same from shot to shot. The paintings are stored in mixart as AVIF, 7.4 MB for all 53, with every prompt recorded. The same scripts shoot them with the same camera moves, captions, voices and sound. The film renders at 1280×720, the size the paintings were made at.</p>
+<p>A model can’t paint a film one frame at a time: each picture comes out a little different, so 30 a second would flicker. One painting per shot, moved by the camera, keeps it steady.</p></div>
 </div>
 </section>
 
@@ -78,10 +77,10 @@ mix ep1/shoot.mix /tmp/worm          # frames, then av: /tmp/worm/worm.webm</cod
 <section class="sec" id="next">
 <div class="narrow">
 <h2 data-reveal>What next</h2>
-<p data-reveal>The animatic proves the pipeline. Turning it into a cartoon means adding motion inside the panels. In rough order of how much each would add:</p>
+<p data-reveal>The animatic proves the pipeline, and the pilot shows the look. Turning it into a cartoon means adding motion inside the panels. In rough order of how much each would add:</p>
 <div class="grid g2">
 <div class="card" data-reveal><h3>Talking mouths</h3><p>Drive each speaker’s mouth from the loudness of their own voice track, and add blinks on a seeded random beat. EffectCraft can turn audio into keyframes, so this needs the mouth as its own layer.</p></div>
-<div class="card" data-reveal><h3>Characters as layers</h3><p>Split each drawing into background, characters and props (group them in the SVG), so Grubby can wriggle, Teo can turn and phones can light up within a shot instead of the whole frame moving together.</p></div>
+<div class="card" data-reveal><h3>Characters as layers</h3><p>Two shots already work this way (1.8 and 10.3): tagged parts of the drawing become layers that a small motion file moves. Next: the rest of the drawn shots, and paintings split into background and characters, so people can turn and phones can light up within a shot.</p></div>
 <div class="card" data-reveal><h3>Transitions and timing</h3><p>Real cuts, dissolves and smash cuts between scenes (av already does crossfades), plus a pass with a director’s ear on pauses: an animatic’s pace is set by its silences.</p></div>
 <div class="card" data-reveal><h3>A score</h3><p>Replace the beds with composed music: a theme for Fedbook’s fake warmth, one for Scribe, and a sting for the reveal. It can still be synthesised in Mix and written as text.</p></div>
 <div class="card" data-reveal><h3>Voice direction</h3><p>The storyboard’s stage directions (“warm, corporate”, “beat”) are dropped today. Map them to speech markup for pauses, emphasis and pitch, or try a different voice per mood.</p></div>
@@ -94,6 +93,7 @@ mix ep1/shoot.mix /tmp/worm          # frames, then av: /tmp/worm/worm.webm</cod
 <section class="sec">
 <div class="narrow">
 <div class="card" data-reveal><h3>Credits and licence</h3>
-<p>Story and storyboard by Mark Constable and Rodrigo. Pipeline written in Mix with Claude. Voices are synthetic, generated with Google Cloud Text-to-Speech; under Google’s terms the audio is ours, and Google claims no ownership of it. Text in the frames is set in the desk’s system fonts (Adwaita). Everything is dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>: use it, remix it, finish it.</p></div>
+<p><strong>Mark Constable and Rodrigo</strong>: the story, screenplay, characters and storyboard. <strong>Claude</strong> (Anthropic, Claude Opus 5.5): the production pipeline (every Mix script: shot list, voices, sound and music beds, picture, layers and encode), the briefs for the paintings, and the film. <strong>GPT-6.3 Astra</strong> (OpenAI): the pilot’s 53 paintings and the review that shaped them. <strong>Google Cloud Text-to-Speech</strong> (Chirp 3 HD): the voices of Teo, Nell, Kai, Grubby, Scribe and the Fedbook announcer. Tools: EffectCraft, MixViu’s <code>av</code>, Mix, and the Adwaita fonts.</p>
+<p>The voices and paintings are generated: under Google’s and OpenAI’s terms the output is ours, and neither claims ownership. The paintings are not hand-drawn; <a href="https://github.com/mixviu/mixart/blob/main/the-worm/ep1/plates/PROMPTS.md">PROMPTS.md</a> records how each was made. Everything is dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>, for whatever rights we hold: use it, remix it, finish it.</p></div>
 </div>
 </section>
