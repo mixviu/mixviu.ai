@@ -1,5 +1,18 @@
 {
   "release_checksums": {
-    "entries": []
+    "entries": [
+      {
+        "file": "mixit-1.0.0-preview.1-aarch64-linux",
+        "sha256": "a58ebd256e7143403c15e4fec99e5beeed4c3d9d49ccfb6133c56f934021fd83",
+        "tag": "v1.0.0-preview.1",
+        "verified": "2026-12-21"
+      },
+      {
+        "file": "mixit-1.0.0-preview.1-x86_64-linux",
+        "sha256": "cba800d9c1a021dd8757f2d707959ac8a5f319b71ce82803a6330a93417bc3ad",
+        "tag": "v1.0.0-preview.1",
+        "verified": "2026-12-21"
+      }
+    ]
   }
 }
