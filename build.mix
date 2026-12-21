@@ -46,6 +46,22 @@ for $m in load_data($root .. "/data/media.conf.mix").files
   mkdir(dirname($dist .. $m.dest))
   copy($cached, $dist .. $m.dest)
 end
+-- Text files owned by mixart (its ai.txt files) are published here from
+-- mixart's origin/main, so the site serves the one source and never a copy
+-- that drifts. Clone: ~/Projects/mixart, or MIXART_REPO; fetch it first.
+$mixart = env("MIXART_REPO")
+if $mixart == "" then $mixart = env("HOME") .. "/Projects/mixart" end
+if not is_dir($mixart .. "/.git") then
+  raise("NO_MIXART", "mixart clone not found at " .. $mixart .. " (set MIXART_REPO)")
+end
+for $t in [{src: "the-worm/ai.txt", dest: "/the-worm/ai.txt"}]
+  $r = run_argv(["git", "-C", $mixart, "show", "origin/main:" .. $t.src], {timeout: 30})
+  if ($r.exit_code ?? 1) != 0 or ($r.stdout ?? "") == "" then
+    raise("MIXART_TEXT", "mixart origin/main has no " .. $t.src .. ": " .. trim($r.stderr ?? ""))
+  end
+  mkdir(dirname($dist .. $t.dest))
+  write_file($dist .. $t.dest, $r.stdout)
+end
 $vcss = left(hash_file($root .. "/assets/site.css"), 10)
 $vjs = left(hash_file($root .. "/assets/site.js"), 10)
 $vth = left(hash_file($root .. "/assets/theme.js"), 10)
@@ -153,11 +169,12 @@ $pages = [
   -- (mixviu/mixviu docs/install.md; hub decision 2026-12-07-release-signing).
   -- The Worm (mixart): the story of how it was made; the film itself is a mixart
   -- release asset, fetched and checked at build time (data/media.conf.mix).
-  {src: "the-worm", path: "/the-worm/", title: "The Worm — a cartoon made by Mix scripts",
-   desc: "The Worm, Ep. 1 by Mark Constable and Rodrigo, made by Mix scripts on MixViu: a log of every cut, newest first (the painted pilot, the voiced animatic), how it was made, and how people and agents can rethink it. CC0."},
+  -- ai: the page's own ai.txt (prefetch), published from mixart above.
+  {src: "the-worm", path: "/the-worm/", title: "The Worm — a cartoon made by Mix scripts", ai: "/the-worm/ai.txt",
+   desc: "The Worm, Ep. 1 by Mark Constable and Rodrigo, made by Mix scripts on MixViu: a log of every cut, newest first (the painted cut, the painted pilot, the voiced animatic), how it was made, and how people and agents can rethink it. CC0."},
   -- The Worm's song: a rough draft (Mark 2026-12-21: not linked from /the-worm/,
   -- kept out of search and the sitemap until it is redone).
-  {src: "the-worm-song", path: "/the-worm/song/", title: "The Worm — the song (draft)", draft: true,
+  {src: "the-worm-song", path: "/the-worm/song/", title: "The Worm — the song (draft)", draft: true, ai: "/the-worm/ai.txt",
    desc: "A rough draft of the song for The Worm, Ep. 1, voiced by the cast over a Mix-made backing. For review; to be redone."},
   {src: "release-key", path: "/release-key/", title: "Release signing key — verify MixViu downloads",
    desc: "The fingerprint of the key that signs MixViu releases, and the exact commands to verify a download before running it."}
@@ -184,6 +201,7 @@ fn layout($p, $body)
   $desc = html_escape($p.desc)
   $title = html_escape($p.title)
   $robots = if $p.draft == true then "\n<meta name=\"robots\" content=\"noindex\">" else "" end
+  $ai = $p.ai ?? "/ai.txt"
   $h = <<EOF
 <!doctype html>
 <html lang="en-AU" class="no-js" data-theme="dark">
@@ -199,7 +217,7 @@ fn layout($p, $body)
 <link rel="preload" href="/md/fonts/jetbrains.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/md/site.css?v=${vcss}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="prefetch" href="/ai.txt">
+<link rel="prefetch" href="${ai}">
 <meta property="og:site_name" content="MixViu">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${title}">

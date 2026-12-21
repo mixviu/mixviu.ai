@@ -16,6 +16,7 @@ animated deck), how it works, the Mix language, history, and FAQ/glossary.
 | `render_md.mix` | Markdown to HTML, run by `build.mix` as `mixd run` (`markdown()` is a service-profile builtin). |
 | `assets/` | `site.css`, `site.js`, `theme.js`, JetBrains Mono. Published under `/md/` (webd owns `/assets/`). |
 | `static/` | Copied to the web root: `favicon.svg`, `robots.txt`, `ai.txt`. |
+| mixart texts | `build.mix` publishes mixart's ai.txt files (today `/the-worm/ai.txt`) from `origin/main` of the mixart clone (`~/Projects/mixart`, or `MIXART_REPO`): fetch it first. A page's `ai:` field sets its `<link rel="prefetch">`. |
 | `deploy.mix` | Build, rsync `dist/` to the server, then smoke-test every page. |
 | `serve.mix` | Local preview on http://127.0.0.1:8098. |
 

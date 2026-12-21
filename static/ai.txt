@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-01
+updated: 2026-12-21
 scope: /
 ---
 
@@ -58,6 +58,18 @@ History: https://mixviu.ai/history/
 FAQ and glossary: https://mixviu.ai/faq/
 Source: https://github.com/mixviu/mixviu
 Architecture: https://github.com/mixviu/mixviu/blob/main/docs/architecture.md
+
+## Art (mixart)
+
+MixViu ships no art of its own. mixart (https://github.com/mixviu/mixart) is
+its public-domain (CC0 1.0) art project: original work only, each piece with
+the script or notes that made it, in AVIF, Opus and AV1/Opus WebM.
+
+- [The Worm](https://mixviu.ai/the-worm/ai.txt): a cartoon by Mark Constable
+  and Rodrigo made by Mix scripts on MixViu; what it is for, every cut, and
+  how to re-use or remake it. Page: https://mixviu.ai/the-worm/
+- [Lemnos](https://mixviu.ai/lemnos/ai.txt): scripted film spikes starring
+  Ailien, the MixViu mascot.
 
 ## Contact
 
