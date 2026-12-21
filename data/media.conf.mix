@@ -5,6 +5,9 @@
   files: [
     {url: "https://github.com/mixviu/mixart/releases/download/the-worm-ep1-2026-12-21/the-worm-ep1.webm",
      sha256: "c1e1bdb12117ea3b130ed0c623528474fc87b8718c56d3765d5c731104a1eb63",
-     dest: "/the-worm/the-worm-ep1.webm"}
+     dest: "/the-worm/the-worm-ep1.webm"},
+    {url: "https://github.com/mixviu/mixart/releases/download/the-worm-song-2026-12-21/the-worm-opt-in-song.opus",
+     sha256: "78298c2d11c2705706b4090807819270d74f4806549c5655a38386e39439180d",
+     dest: "/the-worm/the-worm-opt-in-song.opus"}
   ]
 }

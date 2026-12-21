@@ -495,4 +495,4 @@ section{position:relative}
 .card table{border-collapse:collapse;width:100%;font-size:.9rem}
 .card th,.card td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
 .hash{white-space:normal!important;overflow-wrap:anywhere;word-break:break-all}
-.film{margin:0}.film video{display:block;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:var(--r)}.film figcaption{color:var(--soft);font-size:.9rem;margin-top:10px}
+.film{margin:0}.film video{display:block;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:var(--r)}.film audio{display:block;width:100%}.film figcaption{color:var(--soft);font-size:.9rem;margin-top:10px}
