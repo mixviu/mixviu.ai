@@ -12,6 +12,18 @@
         "sha256": "cba800d9c1a021dd8757f2d707959ac8a5f319b71ce82803a6330a93417bc3ad",
         "tag": "v1.0.0-preview.1",
         "verified": "2026-12-21"
+      },
+      {
+        "file": "mixit-1.0.0-alpha.2-aarch64-linux",
+        "sha256": "89b65b773f6c8a97860100ba739e8bae800813e247db00124e86fcd9c1f5e131",
+        "tag": "v1.0.0-alpha.2",
+        "verified": "2026-12-28"
+      },
+      {
+        "file": "mixit-1.0.0-alpha.2-x86_64-linux",
+        "sha256": "6d7b861621012735cf0ee29a5be753da105b09b842cc3fc46416d5e4098bd758",
+        "tag": "v1.0.0-alpha.2",
+        "verified": "2026-12-28"
       }
     ]
   }
